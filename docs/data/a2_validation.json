@@ -1,0 +1,124 @@
+{
+  "provenance": [
+    "reports/a2_validation.md",
+    "reports/a2_baseline_v0.md"
+  ],
+  "status": "exploratory — no ground-truth anomaly labels",
+  "rolling_delay": {
+    "description": "Strictly time-based expanding window (min 2 train days) over derived delays; median/MAD per feed/stop/hour JST; threshold 3.5",
+    "days": [
+      {
+        "date": "2026-12-19",
+        "observations": 2221,
+        "anomalies": 143,
+        "rate": 0.0644,
+        "ci": [
+          0.0549,
+          0.0754
+        ]
+      },
+      {
+        "date": "2026-12-20",
+        "observations": 2379,
+        "anomalies": 97,
+        "rate": 0.0408,
+        "ci": [
+          0.0335,
+          0.0495
+        ]
+      },
+      {
+        "date": "2026-12-21",
+        "observations": 3609,
+        "anomalies": 91,
+        "rate": 0.0252,
+        "ci": [
+          0.0206,
+          0.0309
+        ]
+      },
+      {
+        "date": "2026-12-22",
+        "observations": 3527,
+        "anomalies": 161,
+        "rate": 0.0456,
+        "ci": [
+          0.0392,
+          0.053
+        ]
+      },
+      {
+        "date": "2026-12-23",
+        "observations": 3434,
+        "anomalies": 346,
+        "rate": 0.1008,
+        "ci": [
+          0.0911,
+          0.1113
+        ]
+      }
+    ],
+    "pooled": {
+      "observations": 15170,
+      "anomalies": 838,
+      "rate": 0.0552,
+      "ci": [
+        0.0517,
+        0.059
+      ]
+    }
+  },
+  "baseline_by_feed": {
+    "run_date": "2026-12-21",
+    "delays": {
+      "observations": 13085,
+      "anomalies": 656,
+      "rate": 0.0501,
+      "by_feed": {
+        "chitacity__chita-aiaibus": {
+          "observations": 2416,
+          "anomalies": 77,
+          "rate": 0.0319
+        },
+        "owariasahicity__communitybus": {
+          "observations": 6206,
+          "anomalies": 219,
+          "rate": 0.0353
+        },
+        "tokonamecity__Gruun": {
+          "observations": 4463,
+          "anomalies": 360,
+          "rate": 0.0807
+        }
+      }
+    },
+    "headways": {
+      "observations": 11117,
+      "anomalies": 862,
+      "rate": 0.0775,
+      "by_feed": {
+        "chitacity__chita-aiaibus": {
+          "observations": 1894,
+          "anomalies": 119,
+          "rate": 0.0628
+        },
+        "owariasahicity__communitybus": {
+          "observations": 5276,
+          "anomalies": 451,
+          "rate": 0.0855
+        },
+        "tokonamecity__Gruun": {
+          "observations": 3947,
+          "anomalies": 292,
+          "rate": 0.074
+        }
+      }
+    }
+  },
+  "alerts": {
+    "raw_snapshots": 41844,
+    "unique_alerts": 2,
+    "feed": "chitacity__chita-aiaibus",
+    "note": "2 recurring notices (year-end closure, vehicle substitution); not usable as stop/time labels yet"
+  }
+}

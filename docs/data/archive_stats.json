@@ -1,0 +1,62 @@
+{
+  "generated_at": "2026-12-24T05:52:34+09:00",
+  "raw_snapshots": 211815,
+  "raw_bytes": 51288233,
+  "raw_mb": 51.3,
+  "per_day_jst": [
+    {
+      "date": "2026-12-17",
+      "snapshots": 2097,
+      "active_hours": 1.29
+    },
+    {
+      "date": "2026-12-18",
+      "snapshots": 12076,
+      "active_hours": 7.45
+    },
+    {
+      "date": "2026-12-19",
+      "snapshots": 37620,
+      "active_hours": 23.22
+    },
+    {
+      "date": "2026-12-20",
+      "snapshots": 37935,
+      "active_hours": 23.42
+    },
+    {
+      "date": "2026-12-21",
+      "snapshots": 37714,
+      "active_hours": 23.28
+    },
+    {
+      "date": "2026-12-22",
+      "snapshots": 37835,
+      "active_hours": 23.35
+    },
+    {
+      "date": "2026-12-23",
+      "snapshots": 37484,
+      "active_hours": 23.14
+    },
+    {
+      "date": "2026-12-24",
+      "snapshots": 9054,
+      "active_hours": 5.59
+    }
+  ],
+  "rt_tables": {
+    "rt_stop_time_updates": 2173383,
+    "rt_trip_updates": 92579,
+    "rt_vehicle_positions": 92597,
+    "rt_alerts": 42574
+  },
+  "rt_last_extracted_capture": "2026-12-23T21:00:15+09:00",
+  "static": {
+    "feeds": 32,
+    "stops_current": 5790,
+    "feed_versions": 34
+  },
+  "notes": "Daily active hours estimated as snapshots / 9 endpoints * 20 s capture interval. Dec 17 and Dec 24 are partial days. Extracted RT counts from last hourly extraction.",
+  "raw_on_disk_mb": 828
+}
