@@ -1,0 +1,226 @@
+{
+  "overall": {
+    "n": 228,
+    "correct": 221,
+    "accuracy": 0.9692982456140351,
+    "executed": 214,
+    "execution_success_rate": 0.9385964912280702,
+    "avg_turns": 3.7280701754385963,
+    "input_tokens": 5947385,
+    "output_tokens": 149023
+  },
+  "by_language": {
+    "en": {
+      "n": 114,
+      "correct": 111,
+      "accuracy": 0.9736842105263158,
+      "executed": 108,
+      "execution_success_rate": 0.9473684210526315,
+      "avg_turns": 3.6315789473684212,
+      "input_tokens": 2829307,
+      "output_tokens": 68305
+    },
+    "ja": {
+      "n": 114,
+      "correct": 110,
+      "accuracy": 0.9649122807017544,
+      "executed": 106,
+      "execution_success_rate": 0.9298245614035088,
+      "avg_turns": 3.824561403508772,
+      "input_tokens": 3118078,
+      "output_tokens": 80718
+    }
+  },
+  "by_category": {
+    "departure_count": {
+      "n": 12,
+      "correct": 10,
+      "accuracy": 0.8333333333333334,
+      "executed": 10,
+      "execution_success_rate": 0.8333333333333334,
+      "avg_turns": 4.75,
+      "input_tokens": 445265,
+      "output_tokens": 13524
+    },
+    "earliest_departure": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9,
+      "executed": 8,
+      "execution_success_rate": 0.8,
+      "avg_turns": 4.3,
+      "input_tokens": 316584,
+      "output_tokens": 10043
+    },
+    "earliest_pair_departure": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0,
+      "executed": 16,
+      "execution_success_rate": 0.8,
+      "avg_turns": 4.15,
+      "input_tokens": 633336,
+      "output_tokens": 17607
+    },
+    "feed_count": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "executed": 2,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.0,
+      "input_tokens": 35666,
+      "output_tokens": 1634
+    },
+    "feed_license": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.0,
+      "input_tokens": 98490,
+      "output_tokens": 1479
+    },
+    "feed_operator": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.0,
+      "input_tokens": 98338,
+      "output_tokens": 1380
+    },
+    "latest_departure": {
+      "n": 10,
+      "correct": 8,
+      "accuracy": 0.8,
+      "executed": 8,
+      "execution_success_rate": 0.8,
+      "avg_turns": 4.7,
+      "input_tokens": 359495,
+      "output_tokens": 9860
+    },
+    "longest_trip_stop_count": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 4.583333333333333,
+      "input_tokens": 409636,
+      "output_tokens": 11224
+    },
+    "route_count": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.4,
+      "input_tokens": 212674,
+      "output_tokens": 3788
+    },
+    "route_serve_stop": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 9,
+      "execution_success_rate": 0.9,
+      "avg_turns": 3.7,
+      "input_tokens": 240884,
+      "output_tokens": 4566
+    },
+    "stop_count": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.2,
+      "input_tokens": 194731,
+      "output_tokens": 2321
+    },
+    "stop_name_by_id": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.75,
+      "input_tokens": 183326,
+      "output_tokens": 3018
+    },
+    "stop_pair_trip_count": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0,
+      "executed": 19,
+      "execution_success_rate": 0.95,
+      "avg_turns": 4.2,
+      "input_tokens": 615598,
+      "output_tokens": 20127
+    },
+    "stop_routes_count": {
+      "n": 20,
+      "correct": 20,
+      "accuracy": 1.0,
+      "executed": 20,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.65,
+      "input_tokens": 483099,
+      "output_tokens": 12085
+    },
+    "stop_search_name": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.5,
+      "input_tokens": 161616,
+      "output_tokens": 2620
+    },
+    "stop_sequence_count": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9,
+      "executed": 9,
+      "execution_success_rate": 0.9,
+      "avg_turns": 4.9,
+      "input_tokens": 418412,
+      "output_tokens": 9619
+    },
+    "stops_named_count": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.3333333333333335,
+      "input_tokens": 252223,
+      "output_tokens": 4697
+    },
+    "travel_time": {
+      "n": 10,
+      "correct": 9,
+      "accuracy": 0.9,
+      "executed": 9,
+      "execution_success_rate": 0.9,
+      "avg_turns": 4.7,
+      "input_tokens": 391417,
+      "output_tokens": 9362
+    },
+    "trips_on_date": {
+      "n": 16,
+      "correct": 16,
+      "accuracy": 1.0,
+      "executed": 16,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.75,
+      "input_tokens": 396595,
+      "output_tokens": 10069
+    }
+  }
+}

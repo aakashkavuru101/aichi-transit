@@ -1,0 +1,166 @@
+{
+  "overall": {
+    "n": 128,
+    "correct": 128,
+    "accuracy": 1.0,
+    "executed": 126,
+    "execution_success_rate": 0.984375,
+    "avg_turns": 3.3125,
+    "input_tokens": 2646050,
+    "output_tokens": 64173
+  },
+  "by_language": {
+    "en": {
+      "n": 64,
+      "correct": 64,
+      "accuracy": 1.0,
+      "executed": 64,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.3125,
+      "input_tokens": 1286281,
+      "output_tokens": 31024
+    },
+    "ja": {
+      "n": 64,
+      "correct": 64,
+      "accuracy": 1.0,
+      "executed": 62,
+      "execution_success_rate": 0.96875,
+      "avg_turns": 3.3125,
+      "input_tokens": 1359769,
+      "output_tokens": 33149
+    }
+  },
+  "by_category": {
+    "departure_count": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 11,
+      "execution_success_rate": 0.9166666666666666,
+      "avg_turns": 4.083333333333333,
+      "input_tokens": 335062,
+      "output_tokens": 11434
+    },
+    "earliest_departure": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.3,
+      "input_tokens": 204670,
+      "output_tokens": 5950
+    },
+    "feed_count": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "executed": 2,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.0,
+      "input_tokens": 33407,
+      "output_tokens": 1771
+    },
+    "feed_license": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.0,
+      "input_tokens": 91011,
+      "output_tokens": 1694
+    },
+    "feed_operator": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.0,
+      "input_tokens": 90922,
+      "output_tokens": 3432
+    },
+    "latest_departure": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.6,
+      "input_tokens": 233086,
+      "output_tokens": 6968
+    },
+    "route_count": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.4,
+      "input_tokens": 204855,
+      "output_tokens": 3826
+    },
+    "route_serve_stop": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.3,
+      "input_tokens": 199000,
+      "output_tokens": 4376
+    },
+    "stop_count": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.4,
+      "input_tokens": 199062,
+      "output_tokens": 2975
+    },
+    "stop_name_by_id": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 2.6666666666666665,
+      "input_tokens": 169465,
+      "output_tokens": 3192
+    },
+    "stop_search_name": {
+      "n": 12,
+      "correct": 12,
+      "accuracy": 1.0,
+      "executed": 12,
+      "execution_success_rate": 1.0,
+      "avg_turns": 3.0,
+      "input_tokens": 191161,
+      "output_tokens": 3174
+    },
+    "stop_sequence_count": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 9,
+      "execution_success_rate": 0.9,
+      "avg_turns": 4.9,
+      "input_tokens": 386714,
+      "output_tokens": 8238
+    },
+    "travel_time": {
+      "n": 10,
+      "correct": 10,
+      "accuracy": 1.0,
+      "executed": 10,
+      "execution_success_rate": 1.0,
+      "avg_turns": 4.2,
+      "input_tokens": 307635,
+      "output_tokens": 7143
+    }
+  }
+}

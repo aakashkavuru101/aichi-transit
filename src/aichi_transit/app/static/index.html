@@ -1,0 +1,4478 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Aichi Transit · 愛知の公共交通</title>
+<link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<style>
+:root{--ink:#0b2137;--teal:#086d68;--line:#dce3e4;--muted:#526475;--paper:#fffefb;--shadow:0 3px 14px #09213824,0 1px 3px #09213814}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);font:14px/1.55 Inter,"Noto Sans JP",system-ui,sans-serif;font-variant-numeric:tabular-nums;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button,summary{cursor:pointer}
+button{background:none;border:none;padding:0;transition:background .16s,color .16s}
+button:disabled{cursor:default;opacity:.62}
+button:enabled:active{opacity:.75}
+:focus-visible{outline:3px solid #d97919;outline-offset:2px}
+a,summary{color:var(--teal)}
+svg{flex:none;vertical-align:middle}
+[hidden]{display:none!important}
+header,.row,nav,form,.suggest,.metrics,.pill,.meta{display:flex;align-items:center;gap:10px}
+header{height:64px;padding:0 24px;background:var(--ink);color:white}
+h1{font-size:21px;letter-spacing:-.6px;margin:0}
+#subtitle{color:#c3d4de;font-size:13px;padding-left:16px;margin-left:6px;border-left:1px solid #ffffff45}
+#langs{margin-left:auto;background:#ffffff14;border:1px solid #ffffff35;padding:3px;border-radius:9px;display:flex}
+#langs button{font-size:12px;font-weight:650;padding:5px 12px;border-radius:6px}
+#langs [aria-pressed=true]{background:white;color:var(--ink)}
+main{height:calc(100dvh - 64px);display:grid;grid-template-columns:1fr clamp(400px,34vw,448px);background:#e6eeec;position:relative}
+#surface{position:relative;min-width:0}
+#map{position:absolute;inset:0 calc(-1 * clamp(400px,34vw,448px)) 0 0}
+#picker,#info,#status,#panel,#warning,#home{background:var(--paper);box-shadow:var(--shadow);border-radius:13px}
+#picker,#info,#status,#warning,#home{position:absolute;z-index:2}
+#picker,#info{top:20px;left:20px;width:min(330px,100% - 40px)}
+#picker{z-index:4}
+#toggle,.choice{width:100%;text-align:left;padding:13px 16px}
+#toggle{font-weight:650}
+#selection{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;flex:1}
+#menu{padding:8px;border-top:1px solid var(--line)}
+#search{width:100%;border:1px solid var(--line);padding:9px;border-radius:6px}
+#choices{max-height:45dvh;overflow:auto}
+.choice{padding:10px;border-radius:6px}
+.choice:hover,.choice[aria-pressed=true],.suggest:hover,#home:hover{background:#e5f5f1;color:var(--teal)}
+#info summary{padding:0}
+#info[open] summary{margin-bottom:8px}
+#info{top:80px;padding:14px;overflow:auto;max-height:38vh}
+#status{bottom:32px;left:20px;padding:10px 15px;font-size:13px;gap:13px}
+#status span+span{border-left:1px solid var(--line);padding-left:12px}
+#status i{display:inline-block;width:8px;height:8px;border-radius:50%;background:#08836e;margin-right:7px}
+#home{left:20px;bottom:163px;width:32px;height:32px;border-radius:6px}
+#warning{left:16px;bottom:90px;max-width:85%;max-height:45%;overflow:auto;overflow-wrap:anywhere;padding:9px}
+#map .maplibregl-ctrl-bottom-left{left:11px;bottom:49px}
+#map .maplibregl-ctrl-bottom-right{right:clamp(400px,34vw,448px)}
+#map .maplibregl-popup-content{padding:16px 23px 16px 16px;border-radius:12px;box-shadow:var(--shadow);font:13px/1.6 system-ui;overflow-wrap:anywhere}
+#map strong{font-size:17px}
+#panel{position:relative;z-index:3;margin:16px 16px 16px 0;min-height:0;display:flex;flex-direction:column;overflow:hidden;border-radius:18px}
+nav{gap:0;border-bottom:1px solid var(--line);padding:0 14px}
+nav button{flex:1;white-space:nowrap;padding:17px 0;color:var(--muted);font-weight:650;border-bottom:3px solid transparent}
+nav svg{margin-right:7px}
+nav [aria-selected=true]{border-color:var(--teal);color:var(--teal)}
+[role=tabpanel],#thread{flex:1;overflow:auto;min-height:0;overscroll-behavior:contain;animation:appear .2s ease}
+#ask{display:flex;flex-direction:column}
+#thread,#results,#data{padding:22px}
+#results,#data{background:#f5f7f6;padding:16px}
+#scene{width:100%;height:clamp(76px,13vh,138px);display:block;margin:6px auto 20px}
+h2,h3,h4,p{margin:0}
+h2{font-size:25px;line-height:1.35;letter-spacing:-.65px}
+h3{font-size:16px}
+h4{margin-top:16px}
+p,small,footer,.meta{color:var(--muted)}
+p{margin:7px 0 12px}
+small,.meta,#results p,#data p{font-size:12px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.3px;color:var(--teal);text-transform:uppercase;margin:24px 0 10px}
+.suggest{background:white;border:1px solid var(--line);border-radius:11px;margin:8px 0;width:100%;padding:12px;line-height:1.45;font-size:13px;text-align:left;box-shadow:0 2px 3px #10293905}
+.suggest svg:first-child{color:var(--teal)}
+.suggest svg:last-child{margin-left:auto;color:#637782}
+form{flex-shrink:0;margin:10px 18px 8px;background:white;border:1px solid #afbfbe;padding:10px;border-radius:14px;box-shadow:0 2px 8px #1029390d;align-items:flex-end}
+form:focus-within{border-color:var(--teal);box-shadow:0 0 0 2px #086d6826}
+textarea{border:0;outline:none!important;flex:1;min-width:0;resize:none;padding:5px}
+#send{background:var(--teal);color:white;border-radius:10px;width:38px;height:38px;flex:none}
+#score{color:var(--teal);font-weight:650;margin-right:16px}#hint{font-size:11px;text-align:center;color:var(--muted);padding-bottom:12px}
+footer{border-top:1px solid var(--line);text-align:center;padding:10px;font-size:11px}
+footer button,#clear,.link{color:var(--teal);text-decoration:underline;text-underline-offset:3px}
+#clear{font-size:12px;display:block;margin-left:auto}
+.bubble,.alert{padding:12px 14px;border-radius:14px;background:#edf2f2;margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.user{background:var(--teal);color:white;margin-left:10%;border-bottom-right-radius:3px}
+.message{margin:16px 0}
+.outgoing small{display:block;text-align:right}
+.meta{gap:5px;flex-wrap:wrap;margin-top:8px}
+.badge{display:inline-block;padding:3px 7px;border-radius:6px;background:#def3ed;color:#075d54;font-size:11px;font-weight:650}
+.amber{background:#fff0cf;color:#884100}
+.alert,.bad{color:#962e22;background:#ffede7;font-size:13px}
+article{background:white;border:1px solid var(--line);padding:16px;border-radius:13px;margin-bottom:12px;overflow-wrap:anywhere}
+.metrics{gap:4px;margin:12px 0;align-items:start}
+.metrics div{flex:1}
+.metrics b{display:block;font-size:clamp(19px,1.65vw,24px);color:var(--teal);letter-spacing:-.6px}
+table{font-size:12px;width:100%;border-collapse:collapse;text-align:right;table-layout:fixed}
+td,th{border-top:1px solid var(--line);padding:7px 0}
+th:first-child{text-align:left;width:46%}
+summary{font-weight:650;font-size:13px;padding:9px 0}
+details+details{border-top:1px solid var(--line)}
+.feed{font-size:13px;overflow-wrap:anywhere}
+.feed code,code{display:block;font-size:11px;color:var(--muted);margin:4px 0}
+.loading{background:#e7eeec;border-radius:8px;padding:16px;animation:pulse 1s infinite alternate}
+@keyframes pulse{to{opacity:.55}}
+@keyframes appear{from{opacity:.55;transform:translateY(3px)}}
+@media(max-width:760px){
+ header{height:52px;padding:0 12px}h1{font-size:18px}#subtitle,#shortcut,#home{display:none}
+ main{height:calc(100dvh - 52px);grid-template-columns:100%;grid-template-rows:40% 60%}
+ #map{inset:0}#map .maplibregl-ctrl-bottom-right{right:0}
+ #map .maplibregl-ctrl-bottom-left{left:auto;right:10px;bottom:18px}
+ #picker,#info{top:9px;left:10px;width:min(265px,100% - 80px)}
+ #toggle{padding:9px 12px}#choices{max-height:calc(40dvh - 140px)}
+ #status{left:10px;bottom:23px;padding:6px 9px;font-size:11px;gap:6px}
+ #status span+span{padding-left:6px}#info{top:56px;max-height:calc(40dvh - 140px);padding:8px}
+ #panel{margin:0;border-radius:0}nav button{padding:11px 0}
+ #thread{padding:14px 16px}#scene{height:70px;margin:0 auto 10px}h2{font-size:21px}
+ form{margin:6px 12px;padding:6px}textarea{font-size:16px;height:42px}footer{padding:5px}
+ #surface:has(.maplibregl-popup) :is(#picker,#info,#status){display:none}
+}
+@media(max-width:360px){
+ nav{padding:0 3px}nav button{font-size:13px}nav svg{margin-right:4px}
+ #thread{padding:12px}#data,#results{padding:8px}article{padding:12px}
+}
+@media(max-height:540px) and (max-width:760px){
+ main{overflow:auto;grid-template-rows:240px max(360px,85dvh)}
+ #choices,#info{max-height:110px}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+#coverage{background:#eef7f4;padding:0 18px;border-bottom:1px solid var(--line);max-height:48%;overflow:auto;flex:none}
+#coverage summary{padding:12px 0}
+#coverage input{min-width:0;width:50%;border:1px solid #a2bcb8;border-radius:8px;padding:8px;font-size:16px}
+#coverage p,#matches{font-size:12px}
+.service{padding:9px 0;border-top:1px solid #cadaD6}
+.service button{padding:6px 16px 6px 0}
+.trace{font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.trace summary{padding:5px 0}
+.trace section{white-space:pre-wrap}
+.inline-code{font-family:monospace}
+.pick{display:block;text-align:left;width:100%;background:white;color:var(--teal);padding:7px 9px;border-radius:6px;margin-top:4px}
+.draft{background:var(--teal);color:white;padding:9px;width:100%;border-radius:8px;margin-bottom:10px}
+.pick:hover{background:#d6ebe5}
+#coverage[open]{max-height:62%}
+
+/* Large controls for touch and limited dexterity */
+body{font-size:17px;line-height:1.6}
+#langs button{font-size:16px;padding:6px 10px;min-height:44px}
+.suggest,#coverage input,#question,#map .maplibregl-popup-content{font-size:16px}
+#coverage summary,nav button{font-size:17px}
+#coverage summary{min-height:50px}
+#coverage p,#matches,#data p,#results p,.feed,summary,table,small,.meta,.trace,.alert{font-size:15px}
+.pick,.draft,.service button,#clear,#search,#coverage input,#toggle,.choice{min-height:46px}
+#send{width:auto;height:48px;padding:0 14px;font-size:17px;font-weight:700}
+#send:disabled{opacity:1;background:#536777}
+#hint,footer,.eyebrow,#clear,.badge{font-size:14px}
+#map .maplibregl-ctrl-group button,#home{width:44px;height:44px}
+#map .maplibregl-popup-close-button{font-size:26px;width:44px;height:44px}
+#map .maplibregl-popup-content{padding:14px 40px 14px 14px}
+#home{bottom:208px}
+#picker,#info{width:min(315px,100% - 245px)}
+#toggle{padding:10px 12px;min-height:52px}
+#modes,#scale{position:absolute;z-index:2;display:flex;align-items:center;background:var(--paper);box-shadow:var(--shadow);border-radius:12px}
+#modes{top:20px;right:16px;padding:4px;gap:2px}
+#modes button{font-size:16px;font-weight:700;min-height:44px;padding:0 12px;border-radius:9px}
+#modes [aria-pressed=true]{background:var(--teal);color:white}
+#scale{bottom:32px;left:20px;padding:10px 14px;gap:9px;font-size:15px;flex-wrap:wrap;max-width:calc(100% - 40px)}
+#scale i{width:95px;height:14px;border-radius:4px;background:linear-gradient(90deg,#2862b0,#00a29b,#ffdc68,#d43e18)}
+
+#map .maplibregl-ctrl-bottom-left{bottom:56px}
+@media(max-width:760px){
+ header{padding:0 8px;gap:6px}
+ #langs button{padding:4px 7px;font-size:15px}
+ #picker{left:8px;width:calc(100% - 181px)}
+ #info{width:calc(100% - 80px);top:66px}
+ #menu{position:absolute;width:calc(100vw - 20px);background:var(--paper);border-radius:12px;box-shadow:var(--shadow)}
+ #modes{top:9px;right:8px}
+ #modes button{padding:0 6px;font-size:15px}
+ #toggle{font-size:15px;padding:6px;gap:4px}
+ #toggle svg:first-child{display:none}
+ #scale{left:8px;bottom:23px;font-size:14px;padding:7px;gap:5px;max-width:calc(100% - 70px)}
+ #scale i{width:60px}
+ #status{font-size:13px}
+ #map .maplibregl-ctrl-bottom-left{bottom:18px}
+ #map .maplibregl-ctrl-compass{display:none}
+ #surface:has(.maplibregl-popup) #modes{display:none}
+ #hint{padding-bottom:3px}
+ #hint:has(#score[hidden]){display:none}
+ footer{font-size:12px}
+ nav button{font-size:16px;min-height:46px;padding:7px 0}
+ #coverage[open]{max-height:100%;flex:1}
+ #ask:has(#coverage[open]) :is(#thread,form,#hint){display:none}
+ #coverage summary{position:sticky;top:0;background:#eef7f4;z-index:1}
+ #question{height:48px}
+}
+@media(max-width:370px){
+ header svg,nav svg{display:none}
+ #status i{display:none}
+ #scale i{width:40px}
+}
+@media(min-width:761px) and (max-width:920px){
+ #picker,#info{width:calc(100% - 216px);left:10px}
+ #toggle{padding:6px;gap:4px}
+ #toggle svg:first-child{display:none}
+ #modes{right:10px}
+ #modes button{padding:0 8px}
+ #menu{position:absolute;width:310px;background:var(--paper);border-radius:12px;box-shadow:var(--shadow)}
+}
+#surface:has(#heat[aria-pressed=true]) #status{display:none}
+</style>
+</head>
+<body>
+<header>
+<svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true">
+ <path d="M4 29 16 7Q18 3 20 7L32 29M9 20H27" fill="none" stroke="#59d7bf" stroke-width="5" stroke-linecap="round"/>
+ <circle cx="18" cy="20" r="4.3" fill="white" stroke="#0b2137" stroke-width="2"/>
+</svg>
+<h1>Aichi Transit</h1><span id="subtitle"></span>
+<div id="langs"><button id="ja" lang="ja">日本語</button><button id="en" lang="en">English</button></div>
+</header>
+<main>
+<section id="surface">
+ <div id="map"></div>
+ <div id="picker">
+  <button id="toggle" class="row" aria-expanded="false" aria-controls="menu"></button>
+  <div id="menu" hidden><input id="search" type="search"><div id="choices"></div></div>
+ </div>
+ <details id="info" hidden></details>
+ <div id="modes" role="group">
+  <button id="markers" aria-pressed="true"></button>
+  <button id="heat" aria-controls="scale" aria-pressed="false"></button>
+ </div>
+ <div id="scale" role="status" hidden></div>
+ <button id="home"></button>
+ <div id="status" class="pill" role="status"></div>
+ <div id="warning" class="alert" role="alert" hidden></div>
+</section>
+<section id="panel">
+ <nav role="tablist"></nav>
+ <section role="tabpanel" id="ask">
+  <details id="coverage">
+   <summary id="coverageTitle"></summary>
+   <div class="row"><input type="search" id="origin"><input type="search" id="destination"></div>
+   <p id="coverageHint"></p><div id="matches" aria-live="polite"></div>
+  </details>
+  <div id="thread">
+   <div id="intro">
+    <svg id="scene" viewBox="0 0 360 126" fill="none" stroke="#176e6a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+     <circle cx="266" cy="43" r="26" fill="#ffbd68" stroke="none"/>
+     <path fill="#e3f2ec" stroke="none" d="M0 106Q36 74 74 87Q132 49 204 91Q306 40 360 99V113H0"/>
+     <g stroke="#81b9ad"><path d="M2 113H356M27 111V65H55V111M35 74H46M35 82H46M35 90H46M55 83H80V48H106V89M86 55V78M93 55V78M100 55V78M110 89V69H133V91M265 110V83H280V65H297V111M300 111V80H321V111M310 82V111M159 44H188Q196 34 207 44H218M18 44H34Q43 29 56 39Q66 34 74 44H88"/></g>
+     <path d="M214 112Q233 80 235 42H244Q246 80 265 112M239 42V5M236 23H243L245 36H233ZM230 54H249M226 83H253M231 60L250 81M248 60L229 81M225 91L256 111M254 91L223 111"/>
+     <path fill="#fffefb" d="M228 36H251V43H228Z"/>
+     <path d="M329 111V65M322 111H336"/><circle cx="329" cy="62" r="8" fill="#fffefb"/><path d="M325 62H333"/>
+     <g fill="#0b3646" stroke="#0b3646">
+      <rect x="64" y="55" width="150" height="52" rx="8" fill="#fffefb" stroke-width="2.5"/>
+      <path d="M64 90H214V102H64Z" fill="#149083" stroke="none"/>
+      <path d="M74 62H92V82H74ZM99 62H119V82H99ZM126 62H146V82H126ZM153 62H175V102H153ZM183 62H213V82H183Z"/>
+      <path d="M164 62V101M194 62L185 78M203 62L194 78" stroke="#75b5b2"/>
+      <path d="M199 55V50H176V55M214 66H219V74" fill="none"/>
+      <circle cx="89" cy="105" r="9"/><circle cx="189" cy="105" r="9"/>
+      <circle cx="89" cy="105" r="3" fill="white"/><circle cx="189" cy="105" r="3" fill="white"/>
+      <path d="M205 95H211" stroke="#ffce70" stroke-width="4"/>
+     </g>
+     <path d="M38 120H119M140 120H192M241 120H306"/>
+    </svg>
+    <h2 id="welcome"></h2><p id="description"></p>
+    <div class="eyebrow" id="examples"></div><div id="suggestions"></div>
+   </div>
+   <button id="clear" hidden></button>
+   <div id="messages" role="log" aria-live="polite"></div>
+   <div id="pending" hidden><span role="status" id="thinking"></span> <small id="elapsed"></small></div>
+  </div>
+  <form><textarea id="question" rows="2" placeholder="質問を入力 / Ask about Aichi transit…"></textarea><button id="send" disabled></button></form>
+  <div id="hint"><button id="score"></button><span id="shortcut"></span></div>
+ </section>
+ <section role="tabpanel" id="results" tabindex="0" aria-live="polite" hidden></section>
+ <section role="tabpanel" id="data" tabindex="0" hidden></section>
+ <footer><a href="https://gtfs-data.jp/" target="_blank" rel="noopener">GTFS Data Repository</a> · <button id="licenses"></button> · ATTRIBUTION.md</footer>
+</section>
+</main>
+<script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script>
+'use strict';
+// UI translations for names returned by the API. GTFS Data Repository, per-feed licences in ATTRIBUTION.md.
+// English labels and romanized kana, with approximate editorial readings marked ≈. No stop records.
+const stopLabels={"1班消防詰所前":"Ippansyouboutumesyomae",
+"CCNCプールたけとよ":"CCNCpūrutaketoyo",
+"Comas hui（コマスフイ）":"Comas hui",
+"INAXライブミュージアム":"Inakkusuraibumyujiamu",
+"JA愛知東本店":"Aichi-Higashi Honten",
+"JA海部東美和支店前":"≈ JA Ama Higashi Miwa Branch",
+"JA直売所前":"JA Chokubaijo Mae",
+"JR岡崎駅(西口)":"JR-Okazaki Eki Nishiguchi(Okazaki Station)",
+"JR武豊駅":"JRtaketoyoeki",
+"JR蟹江駅":"≈ JR Kanie Station",
+"KUMON前":"Kumonmae",
+"MEGAドンキ西":"Megadonkinishi",
+"あいくる":"Aikuru",
+"あいせの里":"Aisenosato",
+"あいち健康の森公園":"Aichi Kenkonomori koen",
+"あいち健康の森公園口":"Aichi Kenkonomori koen guchi",
+"あいち健康プラザ":"Aichi Health Plaza",
+"あいち小児センター":"Aichi Children’s Health and Medical Center",
+"あいち航空ミュージアム（エアポートウォーク北）":"Aichi Koku Museum (Aichi Museum Of Flight)/Airport Walk Kita",
+"あおいパーク":"Aoi Park",
+"あおば内科前":"Aobanaikamae",
+"あさひ病院前":"Asahi Byoin Mae(Asahi Hospital)",
+"あさひ荘前":"Asahiso Mae",
+"あたご保育園前":"Atago Hoikuen Mae(Atago Nursery School)",
+"あま市役所":"≈ Ama City Hall",
+"あま市民病院":"≈ Ama Municipal Hospital",
+"いわせ外科クリニック":"Iwasegeka Clinic",
+"おおくら台":"Okuradai",
+"おかよし交流センター":"OKAYOSHI Community Center",
+"おりど病院":"Orido Byoin(Orido Hospital)",
+"かえで台":"Kaededai",
+"かえで台北":"Kaededai Kita",
+"かえで台西":"Kaededai Nishi",
+"かたはら児童館":"Kataharajidoukan",
+"かみや団地口":"Kamiya Danchi-Guchi",
+"かりがね幼児園":"Karigane Yojien",
+"かんだ整形外科":"Kandaseikeigeka",
+"きざくら公園":"Kizakurakouen",
+"くじ":"Kuji",
+"くまがい医院":"Kumagai iin",
+"けやきワークス":"Keyaki Works",
+"けやき公園":"Keyaki Koen",
+"げんきの郷":"Genki no sato",
+"ことぶき町":"Kotobuki-Cho",
+"こども発達センター":"Kodomo Hattatsu Center",
+"こんたく長篠":"Kontaku Nagashino",
+"さかえの郷前":"Sakaenosatomae",
+"さぎりだ":"Sagirida",
+"さくら公園前":"Sakura Koen Mae",
+"さくら総合病院前":"Sakura Sogo Byoin-mae(Sakura General Hospital)",
+"ささゆりの里":"Sasayurinosato",
+"さつき台":"Satsukidai",
+"さなげ台団地口":"Sanagedai Danchi Guchi",
+"しあわせ会館口":"Shiawasekaikanguchi",
+"しあわせ村":"Shiawasemura",
+"しおみの丘":"Shiominooka",
+"しなのバスセンター":"Shinanobasusenta",
+"すずいクリニック前":"Suzui Clinic Mae",
+"すみれ台":"Sumiredai",
+"すみれ団地":"Sumire Danchi",
+"せきや歯科クリニック前":"Sekiya Shika Clinic Mae",
+"せと在宅福祉センター前":"Setozaitakufukushisentamae",
+"たいようの杜":"Taiyo no Mori",
+"たんぽぽ":"Tampopo",
+"ちゅうや整形外科南":"Chūyaseikeigekaminami",
+"つくしが丘":"Tsukushigaoka",
+"つくし作業所":"Tsukushi Sagyosho",
+"つつじが丘一丁目":"Tsutsujigaoka 1-chome",
+"つつじが丘三丁目":"Tsutsujigaoka 3-chome",
+"つつじが丘二丁目":"Tsutsujigaoka 2-chome",
+"つつじが丘四丁目":"Tsutsujigaoka 4-chome",
+"つつじが丘団地":"Tsutsujigaoka danchi",
+"つつじが丘団地北":"Tsutsujigaoka danchi kita",
+"つつじが丘団地南":"Tsutsujigaoka danchi minami",
+"つつじが丘１丁目":"Tsutsujigaoka1choume",
+"つつじが丘４丁目":"Tsutsujigaoka4choume",
+"つばき台":"Tsubakidai",
+"でんまるしぇ":"Den Marche",
+"とうえい温泉前":"Toei Onsen Mae",
+"とがみ歯科前":"Togamishikamae",
+"とち池":"Tochiike",
+"とも整形外科":"Tomo‐seikeigeka",
+"とよおかクリニック":"Toyookakurinikku",
+"とよしん足助支店":"Toyoshin Asuke Shiten",
+"どうだん亭":"Doudantei",
+"どどめきの里":"Dodomeki no sato",
+"どんぐりの湯前":"Dongurinoyu Mae",
+"どんぐり公園前":"Donguri Koen Mae",
+"なかよし保育園":"Nakayoshi nursery school",
+"にしの台一丁目":"Nishinodai 1-chome",
+"にしの台二丁目":"Nishinodai 2-chome",
+"にしはるひまわり作業所":"Nishiharu Himawari Sagyosho",
+"ぬくもりの里":"Nukumorinosato",
+"のき山学校下":"Nokiyama Gakko Shita",
+"はちまん幼稚園":"Hachimanyouchien",
+"はっぴぃ前":"Happiimae",
+"はなみずき通駅":"Hanamizuki-dori Eki",
+"はるひ呼吸器病院":"Haruhi Kokyuki Byoin(Haruhi Kokyuki Hospital)",
+"ひだまりステーション８丁目":"Hidamarisuteshonhacchoume",
+"ひばりヶ丘２丁目":"Hibarigaokani-chome",
+"ひまわり":"Himawari",
+"ひまわり台":"Himawaridai",
+"ひめはる会館":"Himeharukaikan",
+"ひょうたん池":"Hyōtan Ike",
+"ふかみ台団地":"Fukamidai Danchi",
+"ふじい整形外科北":"Fujiiseikeigeka Kita",
+"ふじが丘":"Fujigaoka",
+"ふじが丘北":"Fujigaoka Kita",
+"ふじが丘南":"Fujigaoka Minami",
+"ふじのさと入口":"Fujinosato Iriguchi",
+"ふじの回廊口":"Fujinokairo Guchi",
+"ふたつやま公園":"Futatsuyama Koen",
+"ふるさと館前":"Furusatokan Mae",
+"ほほえみの里":"Hohoeminosato",
+"ぽんかふぇ":"Poncafe",
+"まちづくりセンター":"Machizukuri Center",
+"まるはリゾート前":"Maruha Resort mae",
+"みどりのまち病院":"Midorinomachibyouin",
+"みどり保育園":"Midori PreSchool",
+"みなよし交流センター":"MINAYOSHI Community Center",
+"みや児童館前":"Miyajidoukanmae",
+"みゆき通り":"Miyukidōri",
+"みよし市役所":"Miyoshi city hall",
+"みよし市民病院":"Miyoshi municipal hospital",
+"むらまつ内科":"Muramatsu-naika",
+"もっくる新城南":"Mokkuru Shinshiro Minami",
+"もっくる新城（正面）":"Mokkuru Shinshiro",
+"もりあと公園東":"Moriato Koen Higashi",
+"やきもの散歩道東口":"Yakimonosanpomichihigashiguchi",
+"やきもの散歩道西口":"Yakimono sampomichi nishiguchi",
+"やすらぎ会館":"Yasuragikaikan",
+"やまて坂":"Yamatezaka",
+"やま六前":"Yamarokumae",
+"ゆめたろうプラザ":"Yumetarōpuraza",
+"ゆりの台":"Yurinodai",
+"よしの":"Yoshino",
+"ららぽーと安城":"Lalaport Anjo",
+"わかば保育園":"Wakaba nursery school",
+"アイグラン保育園内山北":"Aiguran Hoikuen Uchiyama-Kita",
+"アオキスーパー北":"Aokisūpākita",
+"アオキスーパー東明店":"Aoki super Tomeiten",
+"アオキスーパー碧南店":"Aoki Super Hekinan-ten",
+"アクアマリンプラザ":"Aqua Marine Plaza",
+"アクアマリンプラザ東":"Akuamarinpurazahigashi",
+"アグリステーションなぐら前":"Agri Station Nagura Mae",
+"アグリライフ支援センター":"Agli Life Shien Center",
+"アピタ":"APiTA",
+"アピタ安城南店":"Apita Anjo minamiten",
+"アピタ荒尾店前":"Apita Tokai-Arao",
+"アピタ荒尾店北":"Apita Tokai-Arao N.",
+"アラヤ辻":"Arayatsuji",
+"アンフォーレ":"Anforet",
+"イオンモール常滑":"Ionmorutokoname",
+"イオンモール東浦":"AEON MALL Higashiura",
+"イオン三好アイ・モール":"AEON miyoshi i-Mall",
+"イオン半田店":"Ionhandaten",
+"イオン瀬戸みずの店":"Ionsetomizunoten",
+"イオン蒲郡店":"AEON Gamagori-ten",
+"イクタフード食彩館":"Ikuta Food Shokusaikan",
+"イトーヨーカドー前":"Ito-Yokado mae",
+"イトーヨーカドー安城店":"Ito Yokado Anjoten",
+"ウィンボとこなめ":"Uinbotokoname",
+"ウォーターパレスKC":"Water Palace KC",
+"ウォーターパレスＫＣ":"water palace KC",
+"エアポートウォーク":"Airport Walk",
+"オークマ前":"Okuma Mae",
+"カサイ製作所前":"Kasai Seisakusho Mae",
+"カネスエ西春店":"Kanesue Nishiharuten",
+"カネスエ阿久比店":"Kanesueaguiten",
+"カネヨシプレイス東":"Kaneyoshi place east",
+"カネヨシプレイス西":"Kaneyoshi place west",
+"カネリ尾崎食品前":"Kaneriozakishokuhinmae",
+"カフェ＆ギャラリー竹前":"Kafueandogyararitakemae",
+"カラット":"Karatto",
+"クスリのアオキ前":"Kusurinoaokimae",
+"クラスポ蒲郡":"Claspo Gamagori",
+"クリーンセンター下":"Kurinsentashita",
+"グリーンステーション":"Green Station",
+"グリーンセンター・杉石病院":"Gurīnsentā・Sugiishibyōin",
+"グリーンパレス春日井":"Green Palace Kasugai",
+"ゲンキー":"Genki",
+"ゲンキー大塚店":"Genkiootsukaten",
+"ゲンキー西浦店前":"Genkinishiuratenmae",
+"ゲンキー金山町店":"Genky Kanayama-machi-ten",
+"コアラドライブ安城":"Coara Drive Anjo",
+"コスモス眼科前":"Kosumosu Ganka Mae",
+"コッツ山公園":"Kottsuyama Koen",
+"コネハサマ":"Konehasama",
+"コノミヤ東浦店":"Konomiya Higashiuraten",
+"コパンスポーツクラブ":"Kopan supotukurabu",
+"コパン前":"Kopanmae",
+"コブト池":"Kobutoike",
+"コミュニティききょう台":"Komyuniteikikyoudai",
+"コミュニティセンター":"Community Center",
+"コミュニティプラザ萱津":"≈ Community Plaza Kayazu",
+"サカエ理研前":"Sakae-riken Mae",
+"サンカイ前":"Sankaimae",
+"サンタバーバラ　サンセット":"Santa Barbara Sunset",
+"サンヒル上之山":"Sanhiruuenoyama",
+"サンビレッジ衣浦":"Sun Village Kinuura",
+"サンライブ":"Sun Live",
+"シシナド":"Shishinado",
+"シタシロ":"Shitashiro",
+"シルバー人材センター":"Shirubājinzaisentā",
+"シルバー人材センター前":"Shirubajinzaisenta mae",
+"シンコースポーツアクアプラザ":"Shinko Sport Aqua Plaza",
+"シーナシーナ尾張旭前":"CiiNA CiiNA Owariasahi Mae",
+"ジャニス工業前":"Janisukougyoumae",
+"スギ薬局三谷北店前":"Sugiyakkyokumiyakitatenmae",
+"スギ薬局蒲郡中央店前":"Sugiyakkyokugamagoorichuuoutenmae",
+"スノ子":"Sunoko",
+"スポーツの杜":"Sports no Mori",
+"センター地区のりば":"Sentachikunoriba",
+"ツインパーク":"Twin Park",
+"デジタルリサーチパークセンター":"Dejitarurisachipakusenta",
+"デンパーク":"Denpark",
+"デンパーク東":"Denpark higashi",
+"トドメキ":"Todomeki",
+"トヨタ会館":"Toyota Kaikan",
+"トヨタ前山":"Toyotamaeyama",
+"トヨタ東門前":"Toyota Higashimon Mae",
+"トヨタ町":"Toyotacho",
+"トヨタ記念病院":"Toyota Kinen Byoin(Toyota Memorial Hospital)",
+"トレセン前":"Toresem Mae",
+"ドミー":"Domy",
+"ドミー三谷店前":"Domimiyatenmae",
+"ドミー大浜店":"Domy Ōhama-ten",
+"ドミー新川店":"Domy Shinkawa-ten",
+"ドミー東浦店":"Domy Higashiuraten",
+"ナフコ師勝店":"Nafuco Shikatsuten",
+"ネオポリス集会所":"Neoporisu Shukaijo",
+"ハイウェイオアシス東":"Highway Oasis Higashi",
+"ハナノキ精米工場北":"Hananoki Seimaikojo Kita",
+"ハンノ木":"Hannoki",
+"バロー":"Baro",
+"バロー上野台店南":"Valor Uenodai S.",
+"バロー前":"Valor Mae",
+"バロー品野店":"Baroshinanoten",
+"バロー新城店":"Valor Shinshiro-Ten",
+"バロー浄水店":"Valor Josuiten",
+"バロー瀬戸西店":"Barosetonishiten",
+"バロー碧南城山店":"Valor Hekinan Shiroyama-ten",
+"バロー碧南店":"Valor Hekinan-ten",
+"パロマ前":"Paloma Mae",
+"ピアゴ東栄店":"Piago Toeiten",
+"ピアゴ碧南東店":"Piago Hekinan Higashi-ten",
+"ピアゴ西春店":"Piago Nishiharuten",
+"ファーツリー":"Fir Tree",
+"フィール蒲郡店":"Fuirugamagooriten",
+"フジパン西春工場前":"Fujipan Nishiharu Kojo Mae",
+"フローラルガーデンよさみ":"Floral Garden Yosami",
+"ベイシア・カインズ":"Beisia・Cainz",
+"ベイシア三好店":"Basia miyoshi branch",
+"ホテルアズイン半田インター":"Hotel AZ INN HANDA INTER",
+"ホテルクラウンパレス":"Hotel Crown Palais",
+"ホテルパワーバンク前":"Hotel Power-Bank",
+"ホワイトウェイブ":"White Wave",
+"ボートレースとこなめ":"Botoresutokoname",
+"ボートレース事務所":"Botoresujimusho",
+"ボートレース北":"BOAT RACE kita",
+"マックスバリュ前":"Makkusubaryumae",
+"マルス東ヶ丘店（北）":"Marusu Higashigaokaten Kita",
+"マルス東ヶ丘店（西）":"Marusu Higashigaokaten Nishi",
+"ミササガパーク":"Misasaga Park",
+"メガドンキ・ユニー前":"MEGA Donki UNY Mae",
+"メグリア藤岡店":"Meglia Fujiokaten",
+"ヤマザキマザック東":"Yamazaki Mazak Higashi",
+"ヤマナカ粕谷台店前":"Yamanakakasuyadaitenmae",
+"ユトリーナ":"Yutorina",
+"ヨシヅヤ師勝店":"YOSHIZUYA Shikatsuten",
+"ライスセンター":"Rice Center",
+"リリオホール":"Ririo Hall",
+"リンナイ前":"Rinnai Mae",
+"レモン橋":"Lemon Bashi",
+"ヲヲゾリ":"Ozori",
+"一の谷口":"Ichinotani Guchi",
+"一ケ瀬":"Ichigase",
+"一ツ木町一本木":"Hitotsugicho Ippongi",
+"一ツ木町大師井":"Hitotsugicho Daishii",
+"一ツ木町朝暮":"Hitotsugicho Chobo",
+"一ツ木町竹下":"Hitotsugicho Takeshita",
+"一ツ木町落合":"Hitotsugicho Ochiai",
+"一ツ木町鵜島":"Hitotsugicho Unoshima",
+"一ツ木町４丁目":"Hitotsugicho Yonchome",
+"一ツ木町７丁目":"Hitotsugicho Nanachome",
+"一ツ木駅南":"Hitotsugieki Minami",
+"一ノ割":"Ichinowari",
+"一ノ瀬橋":"Ichinosebashi",
+"一ノ草病院前":"Ichinokusa byoin mae",
+"一番畑":"Ichibanbata",
+"一色":"Ishiki",
+"一色さかな広場・佐久島行船のりば":"Isshiki Sakana Hiroba Sakushima Iki Funanoriba",
+"一色中町":"Isshiki Nakamachi",
+"一色大宝橋":"Isshiki Daihobashi",
+"一色本町":"Isshiki Hommachi",
+"一色港":"Isshiki-ko(Isshiki Port)",
+"一色町公民館":"Isshiki Cho Kominkan",
+"一色町２丁目":"Isshikicho Nichome",
+"一里山市民館":"Ichiriyama Shiminkan",
+"一里山町伐払":"Ichiriyamacho Kiriharai",
+"一里山町砂山":"Ichiriyamacho Sunayama",
+"一鍬田公民館":"Hitokuwada-kouminkan",
+"丁子田":"Choshida",
+"丁田":"Choda",
+"七ツ塚":"Nanatsuzuka",
+"七宝公民館":"≈ Shippo Community Center",
+"七宝焼アートヴィレッジ":"≈ Shippo Art Village",
+"七宝総合体育館北":"≈ Shippo Gymnasium North",
+"七宝総合福祉センター":"≈ Shippo Welfare Center",
+"七宝駅西":"≈ Shippo Station West",
+"七滝口":"Nanataki Guchi",
+"万根":"≈ Manne",
+"万町":"Manjo",
+"万町下根":"Manjoshimone",
+"万町尺地元":"Manjoshakujimoto",
+"万町本古":"Manjohongo",
+"万町柿平":"Manjokakidaira",
+"万町紙屋":"Manjokamiya",
+"万町飛ヶ入":"Manjotobigairi",
+"万町餅形":"Manjomochigata",
+"万葉の丘":"Manyonoka",
+"万馬瀬":"Mambase",
+"三ケ峯":"Sagamine",
+"三ケ峯ニュータウン":"Sagamine Newtown",
+"三ケ峯ニュータウン口":"Sagamine Newtown Guchi",
+"三ケ峯公園":"Sagamine Koen",
+"三ツ池":"Mitsuike",
+"三ツ池保育園前":"Mitsuike Daycare Center",
+"三ツ池小学校西":"Mitsuike Elem. Sch. W.",
+"三ツ瀬口":"Mitsuse Guchi",
+"三ツ石・桃源橋":"Mitsuishi Togen Bashi",
+"三ツ足橋":"Mitachibashi",
+"三和ふれあいセンター西":"Miwa Fureai Center Nishi",
+"三和小学校前":"Miwa Shogakko-mae",
+"三好ケ丘駅":"Miyoshigaoka Station",
+"三好上児童館":"Miyoshikami children's center",
+"三好下児童館":"Miyoshishimo children's center",
+"三好丘小学校":"Miyoshigaoka elementary school",
+"三好丘緑":"Miyoshigaokamidori",
+"三好丘６丁目":"Miyoshigaokaroku-chome",
+"三好丘７丁目":"Miyoshigaokanana-chome",
+"三好公園":"Miyoshi park",
+"三好公園東":"Miyoshi park east",
+"三好池東":"Miyoshiike east",
+"三好高校":"Miyoshi high school",
+"三宅町":"Miyake-machi",
+"三崎小学校":"Misaki Shogakko",
+"三本木":"Sanbongi",
+"三本木区民会館":"Sanbongi Kumin Kaikan",
+"三沢":"Misawa",
+"三河三谷駅":"Mikawamiya Station",
+"三河八橋駅":"Mikawa Yatsuhashi Station",
+"三河塩津駅":"Mikawashiotsu Station",
+"三河大塚駅":"Mikawaotsuka Station",
+"三河大野駅前":"Mikawaono Ekimae",
+"三河安城小学校":"Mikawa Anjo Shogakko",
+"三河安城東町":"Mikawa Anjo higashimachi",
+"三河安城駅中央口":"Mikawa Anjo Station chuoguchi",
+"三河安城駅北口":"Mikawa Anjo Station kitaguchi",
+"三河知立駅":"Mikawa Chiryu Station",
+"三河豊田駅前":"Mikawatoyota Station Mae",
+"三河鹿島駅":"Mikawakashima Station",
+"三洋機工入口":"Sanyokiko Iriguchi",
+"三社大明神":"Sanshadaimyoujin",
+"三箇・大岩口":"Sanga/Oiwa Guchi",
+"三箇下切":"Sangashimogiri",
+"三箇公民館":"Sanga Kominkan",
+"三菱重工南":"Mitsubishijuko Minami",
+"三菱重工名誘":"Mitsubishijuko Meiyu",
+"三谷公民館":"Miyakouminkan",
+"三谷半ノ木":"Miyahannoki",
+"三谷水産高校":"Miyasuisankoukou",
+"三谷温泉":"Miyaonsen",
+"三谷駅北口":"Mikawamiya Station",
+"三谷駅南口":"Mikawamiya Station",
+"三郷公民館北":"Sango Kominkan Kita(Sango Community Center North)",
+"三郷小南":"Sangosho Minami(Sango Elementary School South)",
+"三郷駅北":"Sangoeki Kita(Sango Station North)",
+"三都橋交流センター前":"Mitsuhashi Koryu Center Mae",
+"上ゲ駅西":"Ageekinishi",
+"上ノ山":"Uenoyama",
+"上ノ町":"Kaminocho",
+"上丘町":"Kamiokacho",
+"上中山":"Kaminakayama",
+"上中島":"Kaminakajima",
+"上中秀沢":"Kaminakahidesawa",
+"上中花ノ木":"Kaminakahananoki",
+"上中辻":"Kaminakatsuji",
+"上之切":"Kaminokire",
+"上之山町":"Uenoyamachou",
+"上之山町２丁目":"Uenoyamachounichoume",
+"上仁木":"Kaminigi",
+"上佐切SB待合所":"Kamisagiri School Bus Machiaijo",
+"上佐切町神原辻":"Kamisagirichokambaratsuji",
+"上佐切集会所":"Kamisagiri Shukaijo",
+"上八木集会所前":"Ubayagi Shukaijo Mae",
+"上八桑":"Kamiyakuwa",
+"上八田":"Kami Hatta",
+"上冷田集会所":"Kamihieda Shukaijo",
+"上切区民会館":"Kamigiri Kumin Kaikan",
+"上切白山神社":"Kamigiri Hakusan Jinja",
+"上切石畑辻":"Kamigiriishibatatsuji",
+"上切辻":"Kamigiritsuji",
+"上半田川町集荷所":"Kamihadagawachoushuukajo",
+"上半田川転回場":"Kamihadagawatenkaijou",
+"上原":"Uwahara",
+"上向山":"Kamimukaiyama",
+"上品野":"Kamishinano",
+"上品野口":"Kamishinanoguchi",
+"上夏焼":"Kaminatsuyake",
+"上小口三丁目":"Kami-oguchi Sanchome",
+"上小口学供":"Kami-oguchi Gakkyo",
+"上小口学供南":"kami-oguchi Gakkyo Minami",
+"上小田井駅北":"Kamiotai Eki Kita(Kamiotai Station)",
+"上山":"Kamiyama",
+"上島田":"Kami-shimada",
+"上川口":"Kamikawa Guchi",
+"上川田":"Kamikawada",
+"上平井":"Kamihirai",
+"上平井公民館":"Kamihirai Kouminakan",
+"上明川":"Kamiasugawa",
+"上明賀":"Kamiasuga",
+"上時瀬":"Kamitokize",
+"上末":"Kamizue",
+"上杉平":"Kami Sugidaira",
+"上条":"Jojo",
+"上条町中":"Jojo-Cho Naka",
+"上条町北":"Jojo-Cho Kita",
+"上条町南":"Jojo-Cho Minami",
+"上条町２丁目":"Jojo-Cho 2-Chome",
+"上条町６丁目":"Jojo-Cho 6-Chome",
+"上松":"Uematsu",
+"上柏洞":"Kamikashiwabora",
+"上水道管理センター北":"Josuido Kanri Center Kita",
+"上池":"Kamiike",
+"上津具":"Kami Tsugu",
+"上津川":"Kami Tsugawa",
+"上渡合北":"Kamidoai Kita",
+"上渡合南":"Kamidoai Minami",
+"上町":"Kami-machi",
+"上町住宅":"Kamimachi Jutaku",
+"上町東":"Kamimachi Higashi",
+"上百月":"Kamidozuki",
+"上矢田北":"Kamiyata Kita",
+"上矢田南":"Kamiyata Minami",
+"上粟世":"Kami Awayo",
+"上納池スポーツ公園":"Jouno-ike Sports Koen",
+"上組会館":"Kamigumikaikan",
+"上脇集会所":"Kamiwaki Shukaijo",
+"上脇ＳＢ待合所":"Kamiwakii School Bus Machiaijo",
+"上菅沼":"Kami-suganuma",
+"上萱津":"≈ Kamikayazu",
+"上豊田駅南":"Kamitoyota Station Minami",
+"上道目記":"Kamidomeki",
+"上郷":"Kamigo",
+"上重原一丁目":"Kamishigehara-Itchome",
+"上重原公園北":"Kamishigehara Koen Kita",
+"上重原町公民館":"Kamishigeharacho Kominkan",
+"上野中学校前":"Ueno Jr. H. S.",
+"上野入":"Kaminoiri",
+"上野台":"Uenodai",
+"上野台公園":"Uenodai Park",
+"上野台口":"Uenodaiguchi",
+"上野町５丁目":"Uenocho-Gochome",
+"上野間駅":"Kaminomaeki",
+"上音羽":"Kamioppa",
+"上高根台東":"Kamitakanedai Higashi",
+"上高根台西":"Kamitakanedai Nishi",
+"上黒田":"Kamikuroda",
+"下リ郷":"Kudarigou",
+"下中":"Shimonaka",
+"下中上":"Shimonaka Kami",
+"下中公園":"Shimonaka Koen",
+"下中山":"Shimonakayama",
+"下五反田":"Shimogotanda",
+"下仁木":"Shimonigi",
+"下佐切集会所":"Shimosagiri Shukaijo",
+"下側":"Shimogawa",
+"下切":"Shimogiri",
+"下半田川町":"Shimohadagawachou",
+"下半田川町民会館":"Shimohadagawachouminkaikan",
+"下原":"Shitabara",
+"下原口":"Shimohara-Guchi",
+"下原町":"Shimohara-Cho",
+"下古戸":"Shimo Futto",
+"下吉田":"Shimoyoshida",
+"下品野小学校":"Shimoshinanoshougakkou",
+"下国谷集会所":"Shimokuniya Shukaijo",
+"下室町":"Shimomurocho",
+"下室町上":"Shimomurocho Kami",
+"下小口一丁目":"Shimo-oguchi itchome",
+"下小口二丁目":"Shimo-oguchi Nichome",
+"下小口学共前":"Shimo-oguchi Gakkyo Mae",
+"下小滝":"Shimo-kodaki",
+"下山":"Shimoyama",
+"下山公園":"Shimoyama Kōen",
+"下山支所":"Shimoyama Shisho",
+"下岡本":"Shimo Okamoto",
+"下川口":"Shimokawa Guchi",
+"下平":"Shimodaira",
+"下平長畑辻":"Shimodairanagahatatsuji",
+"下折立":"Shimo Oritachi",
+"下明賀":"Shimoasuga",
+"下時瀬":"Shimotokize",
+"下林":"Shitabayashi",
+"下柏洞":"Shimokashiwabora",
+"下桑平":"Shimo Kuwadaira",
+"下永良":"Shimonagara",
+"下池":"Shita Ike",
+"下津保育園北":"Shimotsu Hoikuen Kita",
+"下津具":"Shimo Tsugu",
+"下流":"Shimonagare",
+"下田":"Shimoda",
+"下田橋西":"≈ Shimoda Bridge West",
+"下町":"Shimomachi",
+"下町住宅":"Shimomachi Jutaku",
+"下町住宅東":"Shimomachi Jutaku Higashi",
+"下矢田":"Shimoyata",
+"下管池西":"Shimosugaike",
+"下粟代":"Shimo Awashiro",
+"下萱津":"≈ Shimokayazu",
+"下道目記":"Shimodomeki",
+"下野入":"Shimonoiri",
+"下野口":"Shimonoguchi",
+"下青野":"Simoaono",
+"下音羽":"Shimooppa",
+"下鴨田":"Shimo Kamoda",
+"下黒田":"Shimokuroda",
+"不乗森神社西":"Norazunomori Jinja nishi",
+"中":"Naka",
+"中ノ坪公園":"Nakanotsubo Koen",
+"中ノ池二丁目":"Nakanoike 2",
+"中ノ池住宅口":"Nakanoikejyutakuguchi",
+"中ノ池六丁目":"Nakanoike 6",
+"中ノ沢辻":"Nakanosawatsuji",
+"中之御所":"Nakanogosho",
+"中之神社前":"Nakano Jinja Mae",
+"中之郷出荷場":"Nakanogo Shukkajo",
+"中之郷南":"Nakanogo Minami",
+"中之郷諏訪児童遊園":"Nakanogo Suwa Jido Yuen",
+"中切":"Nakagiri",
+"中切町":"Nakagiri-Cho",
+"中区　秋葉神社":"Nakakuakibajinja",
+"中原":"Nakahara",
+"中品野":"Nakashinano",
+"中垣内":"Nakagaito",
+"中央中学校":"Chūō Chūgakkō",
+"中央体育館":"Chuo Taiikukan",
+"中央児童館":"Chuo Jidokan",
+"中央公園":"Chuo Koen",
+"中央公民館":"Chūōkōminkan",
+"中央公民館前":"Chuo Kominkan-Mae",
+"中央台":"Chuodai",
+"中央図書館":"Chuo Toshokan(Library)",
+"中央図書館前":"Chuou toshokan mae",
+"中央図書館北":"Chuo Toshokan Kita",
+"中央幼稚園":"Chūō Yōchien",
+"中央福祉センター":"Chuo Fukushi Center",
+"中央通":"Chuodori",
+"中央通り":"Chuo-dori",
+"中央集会所前":"Chuo Shukaijomae",
+"中学校前":"Chugakko Mae",
+"中山口":"Nakayama Guchi",
+"中山形":"Nakasangyo",
+"中山町":"Nakayama-machi",
+"中山町２丁目":"Nakayamacho Nichome",
+"中島":"Nakajima",
+"中島交差点南":"Nakajimakousatenminami",
+"中島住宅":"Nakashimajutaku",
+"中島口":"Nakajimaguchi",
+"中島本町":"Nakajima Hommachi",
+"中島田":"Naka-shimada",
+"中島農協前":"Nakajima Nokyo-mae",
+"中川向":"Naka Kawamuki",
+"中平":"Nakatsudaira",
+"中平地":"Nakahirachi",
+"中平橋":"Nakahirabashi",
+"中当":"Nakato",
+"中後町":"Nakago-machi",
+"中手町２丁目":"Nakatecho Nichome",
+"中新町":"Nakashin-Cho",
+"中村":"Nakamura",
+"中林":"Nakabayashi",
+"中根":"Nakane",
+"中橋郷中":"≈ Nakahashi Gonaka",
+"中水野駅":"Nakamizunoeki",
+"中河和":"Naka Kowa",
+"中洞":"Nakabora",
+"中田":"Nakata",
+"中田南":"Nakataminami",
+"中田口":"Nakata Guchi",
+"中田町日進":"Nakatachonisshin",
+"中町":"Nakamachi",
+"中畑":"Nakabata",
+"中畑保育園":"Nakabata Hoikuen",
+"中畑小北":"Nakabata-sho Kita",
+"中畑小南":"Nakabata-sho Minami",
+"中畑小東":"Nakabata-sho Higashi",
+"中畑東":"Nakabata Higashi",
+"中畑橋":"Nakabatabashi",
+"中畑西":"Nakabata Nishi",
+"中畑鵜ノ首":"Nakabata Unokubi",
+"中立下切辻":"Nakadachi Shimogiritsuji",
+"中立公会堂":"Nakadachi Kokaido",
+"中立落合":"Nakadachi Ochiai",
+"中菅沼":"Naka-suganuma",
+"中萱津":"≈ Nakakayazu",
+"中設楽ファミリーマート東":"Nakashitara FamilyMart Higashi",
+"中部国際空港":"Central Japan International Airport",
+"中部大学北":"Chubu Daigaku Kita",
+"中部安全衛生技術センター東":"Chubuanzeneiseigijyutsu Center E.",
+"中部小学校":"Chubu Shoggako",
+"中部福祉センター":"Chubu Fukushi Center",
+"中野":"Nakano",
+"中野郷団地口":"Nakanogo Danchiguchi",
+"中金中":"Nakaganenaka",
+"中須":"Nakazu",
+"丸坪公園":"Marutsubo Koen",
+"丸山":"Maruyama",
+"丸山住宅":"Maruyamajuutaku",
+"丸戸公園":"Marutokouen",
+"丸根":"Marune",
+"丸池台":"Maruikedai",
+"丸池台西":"Maruikedai-nishi",
+"丸豊工業前":"Marutoyo kogyo mae",
+"丹波":"≈ Tanba",
+"丹羽広域事務組合前":"Niwa Koiki-jimukumiai Mae",
+"丹羽高校南":"Niwa Koko Minami",
+"丹野":"Tanno",
+"久保山":"Kuboyama",
+"久保町":"Kubocho",
+"久原":"Hisahara",
+"久地野北浦":"Kujino Kitaura",
+"久木":"Hisagi",
+"久木橋":"Hisagibashi",
+"久沓町北":"Kugutsu-machi Kita",
+"久沓町南":"Kugutsu-machi Minami",
+"久米公民館":"Kumekouminkan",
+"乙川新町":"Okkawa-shimmachi",
+"乙川東小学校西":"Okkawa Higashi-shogakko nishi",
+"乙川栄町":"Okkawa-sakaemachi",
+"乙川駅前":"JR Okkawa Station",
+"乙方":"Okkata",
+"乙輪町":"Otowa-Cho",
+"乙部公園前":"Otobe Koen Mae",
+"乙部口":"Otobe Guchi",
+"九久平":"Kugyudaira",
+"九久平団地口":"Kugyudaira Danchi Guchi",
+"九之坪菰口":"Kunotsubo Komoguchi",
+"亀姫通り":"Kamehime-Dori",
+"亀池":"Kameike",
+"亀首":"Kamekubi",
+"亀首森腰":"Kamekubimorikoshi",
+"亀首金山":"Kamekubikanayama",
+"二ケ崎":"Nigasaki",
+"二タ田":"Futada",
+"二ツ寺三本松":"≈ Futatsudera Sanbonmatsu",
+"二ツ寺六町":"≈ Futatsudera Rokucho",
+"二ツ寺鬼田":"≈ Futatsudera Onida",
+"二ツ屋":"Futatsuya",
+"二ツ屋・萩島":"Futatsuya-Hagishima",
+"二又池北":"Futamataikekita",
+"二反表":"Nitanomote",
+"二夕宮上":"Futamiya Kami",
+"二夕宮下":"Futamiya Shimo",
+"二夕宮横畑":"Futamiya Yokohata",
+"二夕宮藪下橋":"Futamiya Yabushitabashi",
+"二子屋敷":"Futago Yashiki",
+"二子山公園":"Futagoyama Koen",
+"二本木公民館":"Nihongi Kominkan",
+"二村台保育園":"Futamuradai Hoikuen",
+"二村台７丁目":"Futamuradai 7-Chome",
+"互いの森前":"Tagai-no-mori Mae",
+"五ヶ丘ニュータウン":"Itsutsugaoka Newtown",
+"五ヶ丘公園":"Itsutsugaoka Koen",
+"五ヶ丘小学校前":"Itsutsugaoka Shogakko Mae",
+"五ヶ丘１丁目":"Itsutsugaoka-Icchome",
+"五ヶ丘６丁目":"Itsutsugaoka-Rokuchome",
+"五ヶ丘６丁目西":"Itsutsugaoka-Rokuchome Nishi",
+"五ヶ丘８丁目":"Itsutsugaoka-Hacchome",
+"五井の里":"Goinosato",
+"五井町民会館":"Goichouminkaikan",
+"五井眺海園":"Goichoukaien",
+"五十石":"Gojikkoku",
+"五反田ナワテ":"Gotanda Nawate",
+"五反田上":"Gotandakami",
+"五反田集会所":"Gotanda Shukaijo",
+"五色園":"Goshikien",
+"五色園南":"Goshikien Minami",
+"五色園東":"Goshikien Higashi",
+"五道":"Godo",
+"五郎田":"Gorota",
+"井ケ谷市民館":"Igaya Shiminkan",
+"井ケ谷町青木":"Igayacho Aoki",
+"井ノ上":"Inoue",
+"井ノ口":"Inokuchi",
+"井ノ口出世観音堂":"Inokuchishusse Kannondo",
+"井ノ花公園":"Inohana Koen",
+"井ノ花口":"Inohana Guchi",
+"井上町３丁目":"Inouecho-Sanchome",
+"井上病院":"Inouebyouin",
+"井代":"Ishiro",
+"井内公民館":"Inai Kominkan",
+"井内農協前":"Inai Nokyo-mae",
+"井戸川橋":"Idokawa Bashi",
+"井戸田":"Idota",
+"井戸田歯科":"Itoda Shika",
+"井戸金町":"Idoganechou",
+"井杭山":"Iguiyama",
+"井田町西":"Ida-cho Nishi",
+"井畑":"Ibata",
+"交流プラザ南":"Koryu Plaza Minami",
+"交通児童遊園":"Kotsujido Yuen",
+"亥新田公会堂":"Ishindenkoukaidou",
+"京ヶ峰":"Kyogamine",
+"京町":"Kyomachi",
+"人権ふれあいセンター前":"≈ Human Rights Community Center",
+"今井医院前":"Imai Byoin Mae",
+"今屋敷":"Imayashiki",
+"今岡市民館":"Imaoka Shiminkan",
+"今岡町日向":"Imaokacho Hyuga",
+"今川":"Imagawa",
+"今川下落":"Imagawa Shimoochi",
+"今川北":"Imagawa Kita",
+"今川南":"Imagawa Minami",
+"今川町山ノ端":"Imagawacho Yamanohashi",
+"今川西":"Imagawa Nishi",
+"今市場・力長町":"Imaichiba-Rikinagacho",
+"今本町":"Imahonmachi",
+"今村公園西":"Imamura Koen nishi",
+"今村郵便局":"Imamura Yubinkyoku",
+"今林町":"Imabayashichou",
+"仙人塚":"Senninzuka",
+"代官橋":"Daikambashi",
+"仮塚":"Kariduka",
+"仲作田公園":"Nakasakuta Koen",
+"仲新田":"Nakashinden",
+"仲沖集会場":"Nakaoki Shukaijo",
+"伊保原団地":"Ibobara Danchi",
+"伊保原団地口":"Ibobara Danchi Guchi",
+"伊勢山":"Iseyama",
+"伊勢山南":"Iseyama Minami",
+"伊勢山西":"Iseyama Nishi",
+"伊勢町":"Ise-machi",
+"伊勢神":"Isegami",
+"伊熊":"Ikuma",
+"伊熊町北":"Ikumacho Kita",
+"伊熊西":"Ikuma Nishi",
+"伊福":"≈ Ifuku",
+"伊良湖港":"Irako port",
+"伍領":"Goryo",
+"伏見一丁目":"Fushimi 1",
+"伏見一丁目南":"Fushimi 1 S.",
+"伏見三丁目":"Fushimi 3",
+"伏見四丁目":"Fushimi 4",
+"伏見町":"Fushimi-machi",
+"伝右":"Denne",
+"伝右二丁目":"Denne Nichome",
+"伯母沢":"Obazawa",
+"伯母沢口":"Obazawa Guchi",
+"住吉":"Sumiyoshi",
+"住崎":"Sumisaki",
+"住崎北":"Sumisaki Kita",
+"住崎南":"Sumisaki Minami",
+"佐久島東港":"Sakushima Higashi-ko(Sakushima Higashi Port)",
+"佐久島西港":"Sakushima Nishi-ko(Sakushima Nishi Port)",
+"佐布里":"Sori",
+"佐布里保育園":"Sori hoikuen",
+"体育センター":"Taiikusenta",
+"体育館東":"Taiikukan Higashi",
+"体育館西":"Taiikukan Nishi",
+"余平":"Yodaira",
+"余野三丁目":"Yono Sanchome",
+"余野四・五丁目":"Yono Yon-gochome",
+"余野神社前":"Yono Jinja Mae",
+"作塚町":"Sakuzuka-machi",
+"作田":"Sakuta",
+"作野公民館":"Sakuno Kominkan",
+"作野小北":"Sakunosho kita",
+"作野福祉センター":"Sakuno Fukushi Center",
+"依佐美中学校":"Yosami Chugakko",
+"依佐美住宅":"Yosami Jutaku",
+"保健センター":"Hoken Center",
+"保健センター前":"Hokensentamae",
+"保健センター南":"Hoken Center Minami",
+"保健センター東":"Hoken Center Higashi",
+"保健所前［瀬戸市］":"Hokenjomae",
+"保健所西":"Hokenjo Nishi",
+"保健福祉センター":"Hoken Fukushi Center(Health and Welfare Center)",
+"保田ヶ池公園":"Botagaike park",
+"保示":"Houji",
+"保見交流館":"Homi Koryukan",
+"保見南山東":"Homiminamiyama Higashi",
+"保見団地口":"Homi Danchi Guchi",
+"保見塚原":"Homitsukahara",
+"保見駅前":"Homi Station Mae",
+"倉平":"Kuradaira",
+"倭橋":"Yamato Bashi",
+"健康ドーム":"Kenko Dome",
+"健康文化センター":"Kenko Bunka Center",
+"健康管理センター前":"Kenko Kanri center",
+"儀光":"Giko",
+"元古見":"Motokomi",
+"元城町３丁目":"Motoshirocho-Sanchome",
+"元浜公園東":"Motohama Park E.",
+"元浜南":"Motohama S.",
+"光ヶ丘２丁目":"Hikarigaoka Nichome",
+"光ヶ丘３丁目":"Hikarigaoka Sanchome",
+"光ヶ丘４丁目":"Hikarigaoka Yonchome",
+"光ヶ丘５丁目":"Hikarigaoka Gochome",
+"光寿会リハビリテーション病院":"Kojukai Rehabilitation Byoin(Kojukai Rehabilitation Hospital)",
+"光林寺前":"Kourinjimae",
+"光陵中学校前":"Kouryouchuugakkoumae",
+"入船町":"Irifune-machi",
+"八ケ尻":"Hachigashiri",
+"八ツ田小学校":"Yatsuda Shogakko",
+"八ツ田町":"Yatsudacho",
+"八ツ面":"Yatsuomote",
+"八ツ面ふれあいセンター":"Yatsuomote Fureai Center",
+"八ツ面住宅南":"Yatsuomote Jutaku Minami",
+"八ツ面北":"Yatsuomote-kita",
+"八ツ面小西":"Yatsuomote-sho Nishi",
+"八ツ面西":"Yatsuomote-nishi",
+"八ヶ尻":"Hachigashiri",
+"八光町４丁目":"Hakko-Cho 4-Chome",
+"八剣神社":"Hakken Jinja",
+"八千代病院":"Yachiyo Byoin",
+"八名中学校":"Yanachugakkou-mae",
+"八名小学校":"Yanashogakkou-mae",
+"八坂神社前":"Yasakajinja Mae",
+"八幡台中央":"Yawatadaichuuou",
+"八幡台外周":"Hachimandaigaishuu",
+"八幡台西":"Hachimandainishi",
+"八幡台３丁目":"Hachimandaisanchoume",
+"八幡新田駅東":"Yawata Shinden Station E.",
+"八幡東":"Hachimanhigashi",
+"八幡町":"Hachimanchou",
+"八幡町７丁目":"Hachimancho Nanachome",
+"八幡社前":"Hachimanshamae",
+"八柱神社":"Yahashira Jinja",
+"八桑":"Yakuwa",
+"八橋かきつばた園":"Yatsuhashi Kakitsubataen",
+"八橋町公民館":"Yatsuhashicho Kominkan",
+"八田":"Hatta",
+"八田町二丁目":"Hatta-Cho 2-Chome",
+"八田町２丁目":"Hatta-Cho 2-Chome",
+"八百目":"Happyakume",
+"八草駅":"Yakusa Station",
+"公団住宅前":"Kodan Jutaku Mae",
+"公園中央":"Koen chuo",
+"公園西駅":"Koen Nishi Eki",
+"公民館前":"Kominkam Mae",
+"六ツ師南屋敷":"Mutsushi Minamiyashiki",
+"六ツ師女夫越":"Mutsushi Myotogoshi",
+"六ツ師女夫越北":"Mutsushi Myotogoshi Kita",
+"六ツ師宮西":"Mutsushi Miyanishi",
+"六ツ師松葉":"Mutsushi Matsuba",
+"六ツ師町田":"Mutsushi Choda",
+"六ツ師道毛":"Mutsushi Doke",
+"六ツ木":"Mutsugi",
+"六ツ美中":"Mutsumi Chu",
+"六地蔵":"Rokujizo",
+"六坊":"Rokubo",
+"六斗畑":"Rokutobata",
+"六本松":"Roppommatsu",
+"六軒屋３丁目":"Rokken'Ya 3-Chome",
+"六軒屋４丁目":"Rokken'Ya 4-Chome",
+"六軒町":"Rokken-machi",
+"共和駅前":"Kyowa Station",
+"共栄橋":"Kyoueibashi",
+"共栄通":"Kyoueidoori",
+"共長小学校前":"Kyocho shogakko mae",
+"内海海岸":"Utsumi Kaigan",
+"内海駅":"Utsumi Station",
+"内海高校前":"Utsumi High School mae",
+"内田佐七家前":"Uchida Sahichike mae",
+"円光寺":"Enkoji",
+"円福寺前":"Empukuji-Mae",
+"出口":"Deguchi",
+"出川町４丁目":"Degawa-Cho 4-Chome",
+"出川町８丁目":"Degawa-Cho 8-Chome",
+"切二木":"Kibutagi",
+"刈宿":"Kariyado",
+"刈谷ハイウェイオアシス":"Kariya Highway Oasis",
+"刈谷北高校南":"Kariyakita Koko Minami",
+"刈谷営農センター":"Kariya Eino Center",
+"刈谷市体育館・歴史博物館":"Kariyashi Taiikukan/Rekishihakubutsukan",
+"刈谷市役所":"Kariya Shiyakusho(Kariya City Hall)",
+"刈谷市美術館":"Kariyashi Bijutsukan(Kariya City Art Museum)",
+"刈谷市駅":"Kariyashi Station",
+"刈谷市駅口":"Kariya-shi eki guchi",
+"刈谷豊田総合病院":"Kariyatoyota Sogo Byoin(Kariyatoyota General Hospital)",
+"刈谷駅前":"Kariya Station",
+"刈谷駅北口":"Kariya Station Kitaguchi",
+"刈谷駅南口":"Kariya Station Minamiguchi",
+"刈谷高校東":"Kariya Koko Higashi",
+"初吹団地":"Hatsubuki Danchi",
+"初神口":"Hajikamiguchi",
+"別所団地":"Bessho Danchi",
+"前寺公民館":"Maedera Kominkan",
+"前山消防団車庫":"Maeyamashouboudanshako",
+"前後駅":"Zengo Station",
+"前東公民館":"Maeto Kominkan",
+"前林交流館":"Maebayashi Koryukan",
+"前林日伸":"Maebayashinisshin",
+"前林桜田":"Maebayashisakurada",
+"前林西":"Maebayashi Nishi",
+"前林隅田":"Maebayashisumita",
+"前浜町":"Maehama-machi",
+"前田公園":"Maeda Koen",
+"前野口":"Maenoguchi",
+"割塚町":"Warizuka-Cho",
+"力石":"Chikaraishi",
+"力石峠":"Chikaraishitoge",
+"加塩":"Kashio",
+"加塩橋":"Kashiobashi",
+"加塩集会所":"Kashio Shukaijo",
+"加塩集会所南":"Kashio Shukaijo Minami",
+"加家公民館前":"Kake Public Hall",
+"加島新田北浦":"Kashima Shindenkitaura",
+"加木屋":"Kagiya",
+"加木屋デイサービスセンター":"Kagiya Dayservice Center",
+"加木屋中ノ池駅南口":"Kagiya Nakanoike Station S.",
+"加木屋南公園":"Kagiya-Minami Park",
+"加木屋南小学校前":"Kagiya-Minami Elem. Sch.",
+"加木屋南市民館西":"Kagiya Minami Civic Hall W.",
+"加木屋市民館前":"Kagiya Civic Hall",
+"加木屋町一丁目南":"Kagiya-machi 1 S.",
+"加木屋石塚":"Kagiyaishizuka",
+"加木屋車庫":"Kagiyashako",
+"加納":"Kano",
+"加納末石":"Kanousueishi",
+"加茂丘高校前":"Kamogaoka Koko Mae",
+"加茂橋下":"Kamobashi Shimo",
+"加藤医院":"Katouiin",
+"加賀野":"Kagano",
+"労災病院口":"Rosai Byoin Guchi",
+"勅使台口":"Chokushidai-Guchi",
+"勘ケ入":"Kangairi",
+"勘八":"Kampachi",
+"勘八中根":"Kampachinakane",
+"勘八町長根":"Kampachichonagane",
+"勝川":"Katsukawa",
+"勝川住宅前":"Kachigawa Jyutaku-Mae",
+"勝川町５丁目":"Kachigawa-Cho 5-Chome",
+"勝川駅":"Kachigawa Eki (Station)",
+"勝川駅前":"Kachigawa Ekimae(Kachigawa Station)",
+"勤労会館":"Kinro Kaikan",
+"北グラウンド":"Kitaguraundo",
+"北一色":"Kitaishiki",
+"北一色南":"Kitaishiki Minami",
+"北丘団地":"Kitaokadanchi",
+"北丘町北":"Kitaokachoukita",
+"北丘町南":"Kitaokachouminami",
+"北中島":"Kitanakajima",
+"北中根":"Kitanakane",
+"北之山":"Kitanoyama",
+"北保育園":"Kitahoikuen",
+"北原山町バロー前":"Kitaharayama-cho Valor Mae",
+"北夏焼":"Kitanatsuyake",
+"北大井":"Kita-Oi",
+"北大谷":"Kitaootani",
+"北安城駅東":"Kita Anjo Station higashi",
+"北寺津":"Kitaterazu",
+"北小田":"Kitakoda",
+"北小田宮前":"Kitakodamiya Mae",
+"北山団地":"Kitayamadanchi",
+"北山団地中":"Kitayamadanchinaka",
+"北山町":"Kitayamacho",
+"北山町六反田":"Kitayama-cho Rokutanda",
+"北山町北山":"Kitayama-cho Kitayama",
+"北巽が丘集会所":"Kitatatsumigaokashuukaijo",
+"北新川駅":"Kita Shinkawa Eki(Kita Shinkawa Station)",
+"北新林":"Kitashimbayashi",
+"北新町":"Kitashincho",
+"北曽木・石畳口":"Hokusogi/Ishidatami Guchi",
+"北本地ヶ原町":"Kitahonjigahara-cho",
+"北条":"Kitajo",
+"北条公園":"Kitajoukouen",
+"北松山町":"Kitamatsuyamachou",
+"北気噴":"Kita Kibuki",
+"北水別":"Kitamizuwakare",
+"北河和":"Kita Kowa",
+"北浜市営住宅":"Kitahamashieijuutaku",
+"北浜海岸入口":"Kitahamakaiganiriguchi",
+"北浦":"Kitaura",
+"北熊":"Kitaguma",
+"北熊東":"Kitaguma Higashi",
+"北熊橋":"Kitagumabashi",
+"北社山":"Kitayashiroyama",
+"北篠平":"Kitasasadaira",
+"北緑苑":"Kitaryokuen",
+"北脇":"Kitawaki",
+"北部保育園":"Hokubu Hoikuen",
+"北部公民館":"Hokubu Kominkan",
+"北部小学校":"Hokubu Shogakko",
+"北部市場東":"Hokubu Shijo Higashi",
+"北部市民センター":"Hokubu Shimin Center",
+"北部福祉センター":"Hokubu Fukushi Center",
+"北部福祉会館北":"Hokubu Fukushi Kaikan Kita",
+"北野八竜前":"Kitano Hachiryu Mae",
+"北野天神":"Kitano Tenjin",
+"北馬場":"Kitabanba",
+"北高上":"Kitakojo",
+"北鹿持":"Kitashikamochi",
+"医療センター":"Iryo Center(Medical Center)",
+"十能":"Juunou",
+"十軒家":"Jikkenya",
+"十郎島":"Juroshima",
+"千代姫荘前":"Chiyohimeso Mae",
+"千田":"Senda",
+"千田下":"Senda Shimo",
+"千福町":"Senpuku-machi",
+"千野":"Senno",
+"半ノ木":"Han'noki",
+"半城土中町１丁目":"Hajodonakamachi Itchome",
+"半城土中町２丁目":"Hajodonakamachi Nichome",
+"半城土町大原":"Hajodocho Ohara",
+"半城土町芦池裏":"Hajodocho Ashiikeura",
+"半月":"Hantsuki",
+"半田大橋":"Handa ohashi",
+"半田運河・蔵の街":"Handa-unga･Kuranomachi",
+"半田駅前":"JR Handa Station",
+"南ケ丘北":"Minamigaoka Kita",
+"南ケ丘南":"Minamigaoka Minami",
+"南ヶ丘":"Minamigaoka",
+"南三ケ月":"Minamimikazuki",
+"南下原町西":"Minami Shimohara-Cho Nishi",
+"南中学校":"Minami Chūgakkō",
+"南中島":"Minaminakajima",
+"南中根":"Minaminakane",
+"南中根北":"Minaminakane Kita",
+"南分署前":"Minami bunsho mae",
+"南加木屋駅東":"Minami-Kagiya Station E.",
+"南加木屋駅西":"Minami-Kagiya Station W.",
+"南原山":"Minamiharayama",
+"南原山町赤土":"Minamiharayama-cho Akatsuchi",
+"南口":"Minamiguchi",
+"南堀畑":"Minamihoribata",
+"南大桑":"Minami Okuwa",
+"南大矢知町":"Minami-Oyachicho",
+"南安城駅":"Minami Anjo Station",
+"南小学校":"Minami Shogakko",
+"南小鈴谷":"Minamikosugaya",
+"南山":"Minamiyama",
+"南山エピック":"Minamiyama-Epic",
+"南山エピック北":"Minamiyama-Epic Kita",
+"南山エピック南":"Minamiyama-Epic Minami",
+"南山町３丁目":"Minamiyamachousanchoume",
+"南巽が丘集会所":"Minamitatsumigaokashuukaijo",
+"南巽が丘３丁目":"Minamitatsumigaoka3choume",
+"南平":"Minamidaira",
+"南新町中畑":"Minamishin-cho Nakahata",
+"南本地ヶ原町":"Minamihonjigahara-cho",
+"南本町":"Minami Hommachi",
+"南栄町タチヤ前":"Minamisakae-cho Tachiya Mae",
+"南桜井駅":"Minami Sakurai Station",
+"南樽水":"Minamitarumi",
+"南河和":"Minami Kowa",
+"南町":"Minamimachi",
+"南知多町役場下":"Minamichita chou yakuba shita",
+"南知多町役場前":"Minamichita chou yakuba mae",
+"南神田":"Minamijinden",
+"南粕谷団地東":"Minamikasuyadanchihigashi",
+"南粕谷本町":"Minamikasuyahonmachi",
+"南粕谷３丁目":"Minamikasuya3choume",
+"南緑苑":"Minamiryokuen",
+"南莇生":"Minami azabu",
+"南部ふれあいセンター":"Nanbu Fureai Center",
+"南部プラザ":"Nanbu Plaza",
+"南部福祉センター":"Nambu Fukushi Center",
+"南陵中学校前":"Nanryouchuugakkou",
+"南高上":"Minamikojo",
+"南高校":"Minami Koko",
+"南鹿持":"Minamishikamochi",
+"卯塚墓園":"Uzuka Boen",
+"印場橋南":"Imbabashi Minami(Imba Bridge South)",
+"印場駅":"Imbaeki(Imba Station)",
+"厄松池":"Yakumatsuike",
+"厚生病院南":"Kosei Byoin Minami",
+"厚金橋西":"Atsuganebashi-Nishi",
+"原兵":"Harahyou",
+"原山台東":"Harayamadaihigashi",
+"原山台集会所":"Harayamadaishuukaijo",
+"原山台７丁目児童公園前":"Harayamadainanachoumejidoukouenmae",
+"原山小学校前":"Harayamashougakkoumae",
+"原山東":"Harayama Higashi",
+"原崎公園":"Harasaki Koen",
+"原（やな線）":"Hara(yana-line)",
+"原（東郷線）":"Hara(togo-line)",
+"双葉小学校":"Futaba Shogakko",
+"口田":"Kuchida",
+"口論義運動公園":"Korogi Undo Koen(Korogi Sports Park)",
+"古井住宅":"Furui Jutaku",
+"古井北":"Furui kita",
+"古井新町":"Furui Shinmachi",
+"古井町内会":"Furui Chonaikai",
+"古井駅":"Furui Station",
+"古場":"Koba",
+"古布":"Kou",
+"古戸":"Futto",
+"古見":"Komi",
+"古道白粉田":"≈ Furumichi Oshiroda",
+"古雅３丁目":"Koga Sanchome",
+"古雅４丁目":"Koga Yonchome",
+"只持上":"Tadamochi-kami",
+"只持下":"Tadamochi-shimo",
+"只持中":"Tadamochi-naka",
+"司町４丁目":"Tsukasacho Yonchome",
+"司町６丁目":"Tsukasacho Rokuchome",
+"合同庁舎前":"Godo chosha mae",
+"合同庁舎東":"Godo chosha higashi",
+"吉岡公園南":"Yoshioka Koen Minami(Yoshioka Park South)",
+"吉川":"Yoshikawa",
+"吉池郵便局":"Yoshiike Yubinkyoku",
+"名倉大桑":"Nagura Okuwa",
+"名倉小学校前":"Nagura Shogakko Mae",
+"名倉局前":"Nagura Kyoku Mae",
+"名切":"Nakiri",
+"名古屋学院大学":"Nagoyagakuindaigaku",
+"名古屋栄":"Nagoya Sakae",
+"名古屋産業大前":"Nagoyasangyodai Mae(Nagoya Sangyo University)",
+"名古屋空港":"Nagoya Kuko(Nagoya Airport)",
+"名古屋芸術大学アートスクエア":"Nagoya Geijutsu Daigaku Art Square",
+"名古屋芸術大学東キャンパス":"Nagoya Geijutsu Daigaku Higashi Campus",
+"名古屋芸術大学西キャンパス":"Nagoya Geijutsu Daigaku Nishi Campus",
+"名古屋銀行師勝支店":"Nagoya Ginko Shikatsu Shiten",
+"名古屋駅前":"Nagoya Ekimae(Nagoya Station)",
+"名和保育園北":"Nawa Daycare Center N.",
+"名和駅前":"Nawa Station",
+"名和駅東":"Nawa Station E.",
+"名商大":"Meishodai(Nagoya University of Commerce & Business)",
+"名外大・名学芸大前":"Meigaidai Meigakugeidai Mae(NUFS & NUAS)",
+"名大設楽前":"Meidai Shitara Mae",
+"名工銘鈑前":"Meikomeihan Mae",
+"名都美術館":"Meito Bijutsukan",
+"名鉄バス七宝町桂":"≈ Meitetsu Bus Shippocho Katsura",
+"名鉄バス下之森":"≈ Meitetsu Bus Shitanomori",
+"名鉄バス下田":"≈ Meitetsu Bus Shimoda",
+"名鉄バス鷹居":"≈ Meitetsu Bus Takai",
+"名鉄三河鹿島駅":"Mikawakashima Station",
+"名鉄形原駅":"Meitetsukataharaeki",
+"名鉄東岡崎駅":"Meitetsu Higashiokazaki Eki(Higashiokazaki Station)",
+"名鉄知多武豊駅":"Meitetsuchitataketoyoeki",
+"名鉄西浦駅":"Nishiura Station",
+"名鉄足助バスセンター":"Meitetsu Asuke Bus Center",
+"向久保":"Mukaikubo",
+"向山":"Mukaiyama",
+"向山集会所":"Mukaiyama shukaijo",
+"向嶋":"Mukojima",
+"向田":"Mukaida",
+"吹上町":"Fukiage-machi",
+"味工房 大徳（つぶてヶ浦）":"Ajikoubou daitoku",
+"味美":"Ajiyoshi",
+"味美ふれあいセンター":"Ajiyoshi Fureai Center",
+"味美町":"Ajiyoshi-Cho",
+"味美駅前":"Ajiyoshi Eki-Mae",
+"和合":"Wagou",
+"和泉丈山苑":"Izumi Jozanen",
+"和泉北":"Izumi kita",
+"和泉工業団地東":"Izumi Kogyodanchi higashi",
+"和紙のふるさと":"Washinofurusato",
+"品野":"Shinano",
+"品野台小学校":"Shinanodaishougakkou",
+"品野町３丁目東":"Shinanochousanchoumehigashi",
+"品野町３丁目西":"Shinanochousanchoumenishi",
+"品野町６丁目":"Shinanochourokuchoume",
+"唐竹":"Karatake",
+"商工会議所東":"Shōkō Kaigisho Higashi",
+"商店街・タクシーのりば［原山台側］":"Shoutengaitakushinoribaharayamadaigawa",
+"商店街・タクシーのりば［萩山台側］":"Shoutengaitakushinoribahagiyamadaigawa",
+"善夫":"Zembu",
+"善明辻":"Zenmyotsuji",
+"善波公園":"Zennami Koen",
+"喜多":"Kita",
+"喜多町４丁目":"Kitamachi-Yonchome",
+"喜婦嶽":"Kibutake",
+"四ツ松集荷場":"Yotsumatsu Shukajo",
+"四條橋":"Shijobashi",
+"四郷":"Shigo",
+"四郷天道":"Shigotendo",
+"四郷山畑":"Shigoyamahata",
+"図書館":"Toshokan(Library)",
+"図書館・岩瀬文庫西":"Toshokan-Iwasebunko Nishi",
+"図書館北":"Toshokan Kita",
+"国森":"Kunimori",
+"国正":"Kunimasa",
+"国立研究所下":"Kokuritsu Kenkyujo-shita",
+"国谷丸小林":"Kuniyamarukobayashi",
+"国谷公民館":"Kuniya Kominkan",
+"国谷集会所前":"Kuniya Shukaijo Mae",
+"国閑棚ヤゲ":"Kaigotanayage",
+"国附町上":"Kunitsukicho Kami",
+"国附町下":"Kunitsukicho Shimo",
+"土井":"Doi",
+"土場":"Doba",
+"土橋駅":"Tsuchihashi Station",
+"在原寺":"Zaigenji",
+"地域交流センター・転車台":"Chiikikōryūsentā・Tenshadai",
+"地蔵ヶ崎":"Jizougasaki",
+"坂上町西":"Sakauechounishi",
+"坂下五丁目":"Sakashita 5-Chome",
+"坂下公民館":"Sakashita Kominkan",
+"坂下出張所":"Sakashita Shutchosho",
+"坂下団地":"Sakashita Danchi",
+"坂下神社":"Sakashita Jinjya",
+"坂井":"Sakai",
+"坂井中央広場":"Sakaichuuouhiroba",
+"坂場":"Sakaba",
+"坂本集会場":"Sakamotoshuukaijou",
+"坂牧":"≈ Sakamaki",
+"坊ノ下":"Bonoshita",
+"坪崎":"Tsubosaki",
+"垣田集会所前":"Kakita Shukaijo Mae",
+"城ヶ入":"Jogairi",
+"城之腰":"Shironokoshi",
+"城前":"Shiromae",
+"城前町四丁目":"Shiromae-cho-yonchome(Shiromae-cho 4)",
+"城前町茅池":"Shiromae-cho Chigaike",
+"城山住宅前":"Shiroyama Jutaku Mae",
+"城山公園":"Shiroyama Koen(Shiroyama Park)",
+"城山小前":"Shiroyamasho Mae(Shiroyama Elementary School)",
+"城山町城山":"Shiroyama-cho Shiroyama",
+"城山１丁目":"Shiroyama Itchome",
+"城山２丁目":"Shiroyama Nichome",
+"城山４丁目":"Shiroyama Yonchome",
+"城山５丁目":"Shiroyama Gochome",
+"堀ノ内":"Horinouchi",
+"堀ノ内町":"Horinouchi-Cho",
+"堀ノ内町東":"Horinouchi-Cho Higashi",
+"堀内公園":"Horiuchi Koen",
+"堀内公園駅西":"Horiuchi Koen Station nishi",
+"堀内町北":"Horiuchicho kita",
+"堀切":"Horikiri",
+"堀尾跡一丁目":"Horioseki Icchome",
+"堤上町":"Tsutsumisoramachi",
+"堤下町":"Tsutsumishitamachi",
+"堤本町":"Tsutsumihommachi",
+"堤町平松":"Tsutsumichohiramatsu",
+"塚田西":"Tsukada Nishi",
+"塩の谷":"Shionoya",
+"塩ノ沢公民館":"Shionosawa Kominkan",
+"塩瀬":"Shioze",
+"夏明橋":"Natsuake-bashi",
+"夏焼":"Natsuyake",
+"夏焼温泉口":"Natsuyake Onsen Guchi(Natsuyake Spa Guchi)",
+"外坪巾":"Totsubo-haba",
+"外坪巾集会場":"Totsubo-haba Shukaijo",
+"外坪松山":"Totsubo Matsuyama",
+"外坪郷":"Totsubo-go",
+"多世代交流館":"Tasedai Koryukan(Multigeneration Center)",
+"多利野":"Tarino",
+"大下":"Oshimo",
+"大久手町":"Ōkute-machi",
+"大之瀬橋":"Onose-bashi",
+"大井":"Oi",
+"大井平公園前":"Oidaira Koen Mae",
+"大井戸":"Ooido",
+"大内":"Ouchi",
+"大口中学校":"Oguchi Chugakko",
+"大口南小学校":"Oguchi-minami Shogakko",
+"大口町役場":"Oguchi-cho Yakuba(Oguchi Town Office)",
+"大和通":"Yamato-Dori",
+"大地の丘":"Daichi no oka",
+"大坂":"Osaka",
+"大坪":"Otsubo",
+"大坪井敷":"Otsuboijiki",
+"大坪町":"Ootsubochou",
+"大城":"Oshiro",
+"大堀保育園北":"Obori Daycare Center N.",
+"大堤町":"Ōtsutsumi-machi",
+"大塚中学校":"Ootsukachuugakkou",
+"大塚交番":"Ootsukakouban",
+"大塚集会所":"Otsuka Shukaijo",
+"大多賀SB待合所":"Otaga School Bus Machiaijo",
+"大宮小学校":"Oomiya Shogakko",
+"大宮神社西":"Oomiyajinjanishi",
+"大屋敷新田集会場前":"Oyashiki-shinden Shukaijo Mae",
+"大屋敷本郷":"Oyashiki-hongo",
+"大山クリニック北":"Oyama Clinic Kita",
+"大岩":"Oiwa",
+"大島切畑":"Oshimakiribata",
+"大島片平":"Oshimakatahira",
+"大島豊":"Oshimayutaka",
+"大嵐駅":"Ozore Eki(Ozore Station)",
+"大川ケ原":"Okawagahara",
+"大川橋":"Okawabashi",
+"大平":"Odaira",
+"大平口":"Odaira Guchi",
+"大府森岡":"Obu Morioka",
+"大府特別支援学校":"Obu tokubetsushien gakko",
+"大府駅前":"Obu Station",
+"大府高校前":"Obu koko mae",
+"大府高校東":"Obu koko higashi",
+"大廻間池":"Ohazamaike",
+"大御堂":"Omido",
+"大御堂腰":"Omidogoshi",
+"大手小学校南":"Ote Shogakko Minami",
+"大根公民館":"One Kominkan",
+"大根西":"One Nishi",
+"大桑":"Okuwa",
+"大森北":"Omori Kita",
+"大池公園前":"Oike Park",
+"大沢":"Osawa",
+"大沢口":"Osawaguchi",
+"大沼":"Onuma",
+"大泉寺西":"Daisenji Nishi",
+"大泊":"Oodomari",
+"大浜上町":"Ōhama Kamimachi",
+"大浜公民館":"Ōhama Kōminkan",
+"大浜小学校":"Ōhama Shōgakkō",
+"大浜陣屋広場西":"Ōhama Jinya Hiroba Nishi",
+"大海駅":"Omi Eki(Omi Station)",
+"大清水":"Oshimizu",
+"大清水町":"Oshimizucho",
+"大田小学校入口":"Ota Elem. Sch. Ent.",
+"大田町公民館前":"Ota Public Hall",
+"大畑":"Ohata",
+"大畑公民館":"Ohata Kominkan",
+"大留町中":"Odome-Cho Naka",
+"大留町東":"Odome-Cho Higashi",
+"大留町１丁目":"Odome-Cho 1-Chome",
+"大留町４丁目":"Odome-Cho 4-Chome",
+"大立":"Odate",
+"大簗":"Oyana",
+"大興寺":"Daikouji",
+"大草":"Okusa",
+"大草中":"Okusa Naka",
+"大草北":"Okusa Kita",
+"大草西":"Okusa Nishi",
+"大菅":"Osuga",
+"大菅下":"Osuga Shimo",
+"大蔵下":"Okurashita",
+"大蔵小学校":"Okura Shogakko",
+"大見口":"Omi Guchi",
+"大見町１丁目":"Omicho-Icchome",
+"大谷":"Ootani",
+"大谷高校前":"Otani Koko Mae",
+"大輪":"Owa",
+"大輪橋":"Owa Bashi",
+"大野":"Ono",
+"大野橋":"Ono Bashi",
+"大野瀬口":"Onose Guchi",
+"大野町駅":"Oonomachieki",
+"大門":"Daimon",
+"大門前":"Daimon mae",
+"大高町":"Odakacho",
+"大鳥居":"Otorii",
+"大麦田":"Omugita",
+"大黒屋":"Daikokuya",
+"天伯公園南":"Tenpakukouenminami",
+"天徳橋北":"Tentokubashi Kita",
+"天満神社":"Tenman Jinja",
+"天王町":"Tennō-machi",
+"天神町":"Tenjin-machi",
+"天竹":"Tenjiku",
+"天道保育園":"Tendō Hoikuen",
+"太田一升田":"Odaisshoda",
+"太田区民館":"Oda Kumin Kan",
+"太田口":"Ota Guchi",
+"太田川駅前":"Otagawa Station",
+"太田萩細":"Odahagiboso",
+"太郎迫":"Tarou Hasama",
+"夫婦松":"Meotomatsu",
+"奈根":"Nane",
+"奈根住宅前":"Nane Jutaku Mae",
+"奥山畑":"Okuyamahata",
+"奥林公民館":"Okubayashi Kominkan",
+"奥栄町":"Okueicho",
+"奥沢町":"Okusawa-machi",
+"奥背戸":"Okusedo",
+"女松山":"Mematsuyama",
+"奴田口":"Nuta Guchi",
+"妙慶町":"Myokei-Cho",
+"妻之神":"Sainokami",
+"姫島":"Himeshima",
+"子育て支援施設わくわく":"Kosodateshienshisetsuwakuwaku",
+"学校前":"Gakko-mae",
+"宅野島":"Takunoshima",
+"宇内戸":"Unaido",
+"宇福寺村上":"Ubukuji Murakami",
+"宇福寺東出":"Ubukuji Higashide",
+"宇頭茶屋":"Utochaya",
+"宇頭茶屋説教所":"Utochaya Sekkyojo",
+"宇頭駅南":"Uto Station minami",
+"守宮橋":"Morimiya Bashi",
+"守義":"Moriyoshi",
+"安城コロナワールド":"Anjo Korona World",
+"安城公園":"Anjo Koen",
+"安城更生病院":"Anjo Kosei Byoin",
+"安城榎前":"Anjō Enokimae",
+"安城神社":"Anjo Jinja",
+"安城警察署":"Anjo Keisatsusho",
+"安実京":"Ajikyo",
+"安昌寺":"Anshoji",
+"安祥福祉センター":"Ansho Fukushi Center",
+"安藤":"Ando",
+"宗延寺北":"Soenji Kita",
+"宗雲":"Soun",
+"定光寺公園":"Joukoujikouen",
+"定光寺町東":"Joukoujichouhigashi",
+"定光寺町民会館":"Joukoujichouminkaikan",
+"定光寺駅":"Joukoujieki",
+"宝":"Ho",
+"宝ヶ丘町":"Takaragaokachou",
+"宝土":"Houdo",
+"宝来町４丁目":"Horaicho-Yonchome",
+"宝沢":"Hozawa",
+"宝珠院":"Hojuin",
+"宝町":"Takaramachi",
+"宝町６丁目":"Takaramachi Rokuchome",
+"宝３丁目":"Takara-Sanchome",
+"実栗集会所":"Miguri Shukaijo",
+"室口SB待合所":"Muroguchi School Bus Machiaijo",
+"室場":"Muroba",
+"室場ふれあいセンター":"Muroba Fureai Center",
+"室町南":"Murocho-minami",
+"宮下住宅":"Miyashita Jūtaku",
+"宮山公会堂":"Miyayamakoukaidou",
+"宮嶋":"Miyajima",
+"宮平":"Miyadaira",
+"宮後町":"Miyago-machi",
+"宮戸橋":"Miyatobashi",
+"宮浦":"Miyaura",
+"宮町":"Miyamachi",
+"宮西":"Miyanishi",
+"家下":"Yashita",
+"家武":"Etake",
+"家武東":"Etake Higashi",
+"宿":"Shuku",
+"寄亀":"Yorigame",
+"寄近":"Yorichika",
+"富塚郵便局前":"≈ Tomitsuka Post Office",
+"富士団地":"Fuji Danchi",
+"富士松北小学校":"Fujimatsukita Shogakko",
+"富士松図書館":"Fujimatsu Toshokan",
+"富士松東小学校":"Fujimatsuhigashi Shogakko",
+"富士松駅":"Fujimatsu Station",
+"富士病院":"Fuji Byoin(Fuji Hospital)",
+"富士見町４丁目":"Fujimicho Yonchome",
+"富山":"Tomiyama",
+"富山北":"Tomiyama Kita",
+"富山郵便局前":"Tomiyama Yubinkyoku Mae",
+"富岡ふるさと会館":"Tomioka-hurusatokaikan",
+"富木島中学校前":"Fukishima Jr. H. S.",
+"富木島小学校前":"Fukishima Elem. Sch.",
+"富田":"Tomida",
+"富田町":"Tomidacho",
+"富田町上":"Tomidacho Kami",
+"富貴":"Fuki",
+"富貴ノ台三丁目":"Fukinodai 3",
+"富貴ノ台六丁目":"Fukinodai 6",
+"富貴駅東":"Fukiekihigashi",
+"寺ノ前南":"Teranomae S.",
+"寺中":"Jichu",
+"寺前橋":"Teramaebashi",
+"寺平口":"Teradaira Guchi",
+"寺徳":"Jitoku",
+"寺戸公園":"Teradokouen",
+"寺本台２丁目":"Teramotodai2choume",
+"寺本台３丁目":"Teramotodai3choume",
+"寺本駅東":"Teramotoekihigashi",
+"寺林":"Terabayashi",
+"寺津ふれあいセンター西":"Terazu Fureai Center Nishi",
+"寺津二ツ家":"Terazu Futatsuya",
+"寺津二丁目":"Terazu Nichome",
+"寺津保育園前":"Terazu Hoikuen Mae",
+"寺津本町":"Terazu Honmachi",
+"寺津神社前":"Terazu Jinja Mae",
+"寺田橋東":"Teradabashi-Higashi",
+"寺脇":"Terawaki",
+"寺西":"Teranishi",
+"寺領":"Jiryo",
+"寿町":"Kotobukicho",
+"小佐":"Oza",
+"小倉天神社":"Oguratenjinsha",
+"小原大草":"Obaraokusa",
+"小口城址公園":"Oguchi Joshi-koen",
+"小園":"Ozono",
+"小垣江東小学校":"Ogakiehigashi Shogakko",
+"小垣江町下広":"Ogakiecho Shimohiro",
+"小垣江町中伊勢山":"Ogakiecho Nakaiseyama",
+"小垣江町北諸峻":"Ogakiecho Kitamorobasama",
+"小垣江町本郷下":"Ogakiechohongo Shita",
+"小垣江町石ノ戸":"Ogakiecho Ishinoto",
+"小垣江町西高根":"Ogakiecho Nishitakane",
+"小垣江町諸狭間":"Ogakiecho Morobasama",
+"小垣江駅東口":"Ogakie Station Higashiguchi",
+"小垣江駅西口":"Ogakie Station Nishiguchi",
+"小堤":"Kozutsumi",
+"小夫田":"Shofuda",
+"小峯町上":"Kominecho Kami",
+"小峯町公民館":"Kominecho Kominkan",
+"小島":"Kojima",
+"小島住宅北":"Ojima Jutaku-kita",
+"小島住宅南":"Ojima Jutaku-minami",
+"小川":"Ogawa",
+"小川の里":"Ogawanosato",
+"小幡緑地東園":"Obata Ryokuchi Higashien",
+"小手沢札ノ前":"Kotenosawafudano Mae",
+"小手沢集会所":"Kotenosawa Shukaijo",
+"小折新田集会所前":"Korishinden Shukaijo Mae",
+"小松":"Komatsu",
+"小松口":"Komatsu Guchi",
+"小林":"Kobayashi",
+"小柳":"Koyana",
+"小橋方":"≈ Kobashigata",
+"小渡":"Odo",
+"小渡中央広場":"Odochuo Hiroba",
+"小渡大橋":"Odoohashi",
+"小渡西":"Odo Nishi",
+"小滝":"Kodaki",
+"小焼野":"Koyakeno",
+"小牧原駅前":"Komakihara Ekimae(Komakihara Station)",
+"小牧市役所前":"Komaki Shiyakusho Mae(Komaki Cityhall)",
+"小牧市武道館北":"Komakishi Budokan Kita",
+"小牧市民病院":"Komaki Shimin Byoin(Komaki Municipal Hospital)",
+"小牧駅前":"Komaki Ekimae(Komaki Station)",
+"小牧駅西（ラピオ前）":"Komaki Eki Nishi / Rapio Mae",
+"小田":"Koda",
+"小田妻":"Odazuma",
+"小田木":"Otagi",
+"小田木中":"Otaginaka",
+"小田橋":"Koda Bashi",
+"小町東":"Kocho Higashi",
+"小町観音堂":"Kocho Kannondo",
+"小畑":"Kobata",
+"小矢場":"Koyaba",
+"小路2丁目":"≈ Shoji 2-chome",
+"小路3丁目":"≈ Shoji 3-chome",
+"小造":"Kotsukuri",
+"小野":"Ono",
+"小鈴谷":"Kosugaya",
+"小鈴谷小学校前":"Kosugayashougakkoumae",
+"尾城町":"Ojiro-machi",
+"尾崎公民館":"Ozaki Kominkan",
+"尾崎町":"Osakicho",
+"尾崎町東":"Ozakicho higashi",
+"尾張下原":"Owari Shimohara",
+"尾張旭駅":"Owariasahieki(Owariasahi Station)",
+"尾張森岡駅西":"Owarimorioka Station Nishi",
+"尾張横須賀駅":"Owari Yokosuka Station",
+"尾張横須賀駅前":"Owari-Yokosuka Station",
+"尾花":"Obana",
+"山の田":"Yamanota",
+"山の神下":"Yamanokami Shita",
+"山ノ神公園":"Yamanokami Koen",
+"山下":"Yamashita",
+"山中":"Yamanaka",
+"山中下切":"Yamanakashimogiri",
+"山中団地前":"Yamanaka-Danchi",
+"山之手":"Yamanote",
+"山之手小学校":"Yamanote Shogakko",
+"山之腰五条":"Yamanokoshi Gojo",
+"山伏公園":"≈ Yamabushi Park",
+"山内":"Yamauchi",
+"山口郵便局":"Yamaguchiyuubinkyoku",
+"山口駅":"Yamaguchieki",
+"山屋敷":"Yamayashiki",
+"山崎":"Yamazaki",
+"山方・白山町":"Yamakata-hakusanchou",
+"山方橋":"Yamakatabashi",
+"山本":"Yamamoto",
+"山桶":"Yamaoke",
+"山海":"Yamami",
+"山田外科内科前":"Yamada Geka-naika Mae",
+"山田（南知多病院前）":"Yamada Minamichita Hospital mae",
+"山町":"Yamamachi",
+"山畑":"Yamahata",
+"山神":"Yamagami",
+"山神町":"Yamagami-machi",
+"山見堂":"Yamamidou",
+"山谷SB待合所":"Yamagai School Bus Machiaijo",
+"山谷本洞":"Yamagaihombora",
+"山谷町":"Yamagaicho",
+"山谷西":"Yamagai Nishi",
+"山越":"Yamagoe",
+"山野田":"Yamanota",
+"岡前":"Okamae",
+"岡島":"Okajima",
+"岡崎中島":"Okazaki Nakajima",
+"岡崎市シビックセンター":"Okazakishi Civic Center",
+"岡崎警察署東":"Okazaki Keisatsusho-higashi",
+"岡田":"Okada",
+"岡田美里町":"Okadamisatomachi",
+"岩上神社":"Iwagamijinja",
+"岩下集会所":"Iwashimo Shukaijo",
+"岩屋堂":"Iwayadou",
+"岩崎":"Iwasaki",
+"岩崎台":"Iwasakidai",
+"岩崎台・香久山福祉会館":"Iwasakidai,Kaguyama Fukushi Kaikan",
+"岩崎台南":"Iwasakidai Minami",
+"岩崎台東":"Iwasakidai Higashi",
+"岩崎台西":"Iwasakidai Nishi",
+"岩崎橋東":"Iwasakibashi Higashi",
+"岩崎橋西":"Iwasakibashi Nishi",
+"岩根":"Iwane",
+"岩藤":"Iwafuji",
+"岩藤東":"Iwafuji Higashi",
+"岩谷大明":"Iwayadaimyo",
+"岩谷大明上":"Iwayadaimyo Kami",
+"岩谷田ノ木洞":"Iwayatanokihora",
+"岩野町１丁目":"Iwano-Cho 1-Chome",
+"岬町":"Misaki-machi",
+"岳地土":"Gakuchido",
+"峠":"Toge",
+"島口":"Shimaguchi",
+"島崎口":"Shimasaki Guchi",
+"嶋田":"Shimada",
+"川ヶ渡":"Kawakado",
+"川上":"Kawakami",
+"川下":"Kawashimo",
+"川口":"Kawaguchi",
+"川口町":"Kawaguchi-machi",
+"川口結いの家":"Kawaguchi Yui no Ie",
+"川合":"Kawai",
+"川向":"Kawamuki",
+"川向公会堂前":"Kawamuki Kokaido Mae",
+"川尻":"Kawashiri",
+"川島":"Kawashima",
+"川平町":"Kawahirachou",
+"川手":"Kawate",
+"川東児童遊び場":"Kawahigashi Jidouasobiba",
+"川田山田平":"Kawada-yamadahira",
+"川端":"Kawabata",
+"川端集会所":"Kawabata Shukaijo",
+"川部丸田":"≈ Kawabe Maruta",
+"川部折戸":"≈ Kawabe Orito",
+"川部行田":"≈ Kawabe Gyoda",
+"川面上バス待合所":"Kawamotekamibasu Machiaijo",
+"川面中切":"Kawamotenakagiri",
+"巡見橋":"Junkembashi",
+"巣山":"Suyama",
+"巨海":"Komi",
+"巨海住宅":"Komi Jutaku",
+"巽ケ丘ハイツ":"Tatsumigaoka Heights",
+"巽ケ丘駅":"Tatsumigaoka Station",
+"巽ケ丘駅西":"Tatsumigaokaekinishi",
+"巽ヶ丘駅前":"Tatsumigaoka Station",
+"市が洞":"Ichigahora",
+"市原":"Ichihara",
+"市原農村広場北":"Ichiharanōsonhirobakita",
+"市場":"Ichiba",
+"市場口":"Ichiba Guchi",
+"市子":"Ichigo",
+"市川漁網前":"Ichikawagyomoumae",
+"市平":"Ichidaira",
+"市平山中":"Ichidairayamanaka",
+"市役所":"Shiyakusho(City Hall)",
+"市役所・りんくう病院":"Shiyakusho-rinkuubyouin",
+"市役所・文化センター":"Shiyakusho Bunka Center",
+"市役所前":"Handa shiyakusho(City Hall)",
+"市役所東":"Shiyakusho Higashi",
+"市役所東庁舎":"Shiyakusho Higashichosha(City hall east government building)",
+"市役所東庁舎西":"Shiyakusho Higashichosha Nishi(City hall east government building)",
+"市役所西":"Shiyakusho Nishi(Nishio City Hall West)",
+"市役所西庁舎":"Shiyakusho Nishichosha(City hall west government building)",
+"市木小学校前":"Ichigi Shogakko Mae",
+"市民プール":"Shimin Puru(Public Swimming Pool)",
+"市民会館":"Shimin Kaikan(Culture Hall)",
+"市民会館下":"Shimin Kaikan Shita",
+"市民会館南":"Shimin Kaikan Minami",
+"市民球場北":"Shimin Kyujo Kita",
+"市民病院":"Shimin Byōin",
+"市民病院西":"Shimin Byoin Nishi",
+"市民野球場":"Shimin Yakyuujou",
+"布川":"Fukawa",
+"布袋駅":"Hotei Eki(Hotei Station)",
+"布里":"Furi",
+"布里小松":"Furi-komatsu",
+"希望の橋":"Kibo-no-Hashi",
+"師崎":"Morozaki",
+"師崎東口":"Morozaki higashiguchi",
+"師崎港":"Morozaki port",
+"師崎西口":"Morozaki nishiguchi",
+"常夜灯SB待合所":"Joyato School Bus Machiaijo",
+"常滑西小学校前":"Tokonamenishishougakkoumae",
+"常滑駅":"Tokoname Station",
+"常盤橋":"Tokiwabashi",
+"幡山支所":"Hatayamashisho",
+"幡山西小学校西":"Hatayamanishishougakkounishi",
+"幡野町北":"Hatanochoukita",
+"平七町":"Heishichi-machi",
+"平井":"Hirai",
+"平井公民館":"Hirai kouminkan",
+"平井町":"Hiraicho",
+"平井畑":"Hiraibata",
+"平原":"Hirahara",
+"平口":"Hirakuchi",
+"平和公園口":"Heiwa Koen-Guchi",
+"平和橋":"Heiwabashi",
+"平地公園":"Hirachi Park",
+"平坂北町":"Heisaka Kitamachi",
+"平坂午築地":"Heisaka Umatsukiji",
+"平坂小西":"Heisaka-sho Nishi",
+"平坂港前":"Heisaka Minato Mae",
+"平坂熊野後":"Heisaka Kumanogo",
+"平坂西口":"Heisaka Nishiguchi",
+"平子":"Hirako",
+"平子公民館":"Hirako Kominkan(Hirako Community Center)",
+"平子南":"Hirako Minami",
+"平子台":"Hirakodai",
+"平子町中通":"Hirako-cho Nakadori",
+"平子町長池上":"Hirako-cho Nagaikekami",
+"平山":"Hirayama",
+"平山町":"Hirayama-machi",
+"平山１丁目":"Hirayama-Icchome",
+"平岩":"Hiraiwa",
+"平成こども塾":"Heisei Kodomo Juku",
+"平折ホフタ":"Hirorihofuta",
+"平池":"Hiraike",
+"平池台":"Hiraikedai",
+"平沢":"Hirasawa",
+"平沢下":"Hirasawa Shimo",
+"平洲小学校北":"Heisyu Elem. Sch. N.",
+"平洲記念館前":"Heishu Memorial hall",
+"平田門":"Hiratamon",
+"平町":"Hiramachi",
+"平畑口":"Hirahata Guchi",
+"平芝坂の上公園前":"Hirashibasakanoue Koen Mae",
+"平草":"Hirakusa",
+"平野":"Hirano",
+"幸町":"Saiwai-machi",
+"広之田":"Hironota",
+"広之田集会所":"Hironotashuukaijo",
+"広川町１１丁目":"Hirokawacho-Jyuicchome",
+"広川町７丁目":"Hirokawacho-Nanachome",
+"広川町９丁目":"Hirokawacho-Kyuchome",
+"広幡下":"Hirohata Shimo",
+"広幡中":"Hirohatanaka",
+"広幡公民館":"Hirohata Kominkan",
+"広幡市場":"Hirohataichiba",
+"広瀬":"Hirose",
+"広畑":"Hirohata",
+"広目":"Hirome",
+"広藤園":"Kōtōen",
+"広見":"Hiromi",
+"広路町":"Hirojicho",
+"庄南町":"Shonan-cho",
+"庄司作":"Shojisaku",
+"庄名":"Shona",
+"底瀬":"Sokose",
+"庚申町":"Koshincho",
+"廻間":"Hazama",
+"廻間住宅北":"Hazamajūtakukita",
+"弁天池":"Benten Ike",
+"引田":"Hikida",
+"弘法町":"Kobocho",
+"弘法通":"Kobodori",
+"弥勒寺保育園":"Mirokuji Hoikuen",
+"弥生橋":"Yayoibashi",
+"弥生町２丁目":"Yayoi-Cho 2-Chome",
+"形中大鳥居":"Katachuuootorii",
+"形原公民館":"Kataharakouminkan",
+"形原温泉":"Katahara Hot Spring",
+"形原神社":"Kataharajinja",
+"彦洲口":"Hikosuguchi",
+"彼岸橋":"Higanbashi",
+"後山":"Ushiroyama",
+"後山公園":"Ushiroyama Koen",
+"後田":"Ushiroda",
+"御作上":"Mitsukuri Kami",
+"御作公民館下":"Mitsukuri Kominkan Shimo",
+"御作日沢":"Mitsukurihizawa",
+"御作辻":"Mitsukuritsuji",
+"御供所":"Gogosho",
+"御内本郷下":"Miuchihongo Shimo",
+"御城下":"Oshiro Shita",
+"御岳":"Mitake",
+"御岳口":"Ontakeguchi",
+"御幸町６丁目":"Miyukicho Rokuchome",
+"御所平":"Goshodaira",
+"御所貝津":"Goshogaitsu",
+"御手洗公園":"Mitarashi Koen",
+"御林":"Ohayashi",
+"御洲浜":"Osuhama",
+"御立":"Mitachi",
+"御船橋":"Mifunebashi",
+"御蔵":"Mikura",
+"御蔵公会堂":"Mikura Kokaido",
+"御蔵小学校":"Mikura Shogakko",
+"御蔵末長":"Mikurasuenaga",
+"御開塔":"Gokaitou",
+"徳実":"≈ Tokuzane",
+"徳林寺前":"Tokurin-ji Mae",
+"徳永東":"Tokunaga Higashi",
+"徳重・名古屋芸大駅":"Tokushige Nagoyageidai Eki(Tokushige Nagoyageidai Station)",
+"徳重杁ノ口":"Tokushige Irinokuchi",
+"志水小学校":"Shimizu Shogakko",
+"志貴崎町":"Shikizaki-machi",
+"志貴町東":"Shiki-machi Higashi",
+"志貴町西":"Shiki-machi Nishi",
+"志賀住宅前":"Shiga Jutaku Mae",
+"志賀町":"Shigacho",
+"怒田沢集会所":"Nutazawa Shukaijo",
+"恩原":"Ombara",
+"恩田松雲院":"Onda Shounin",
+"恩田町１丁目":"Ondacho Itchome",
+"惣田":"Soda",
+"愛・パーク":"Aipaku",
+"愛・地球博記念公園西":"Ai Chikyuhaku Kinen Koen Nishi",
+"愛環四郷駅":"Aikanshigo Station",
+"愛知医大":"Aichi Idai",
+"愛知国際病院":"Aichi Kokusai Byoin(Aichi Health Institute Hospital)",
+"愛知学院口":"Aichigakuin Guchi",
+"愛知学院大東":"Aichi Gakuindai Higashi(Aichi Gakuin University East)",
+"愛知学院西":"Aichigakuin Nishi",
+"愛知教育大学入口":"Aichi Kyoikudaigaku Iriguchi",
+"愛知朝鮮中高級学校":"Aichi Chosen Chu-Kokyu Gakko",
+"愛知牧場西":"Aichi Bokujo Nishi(Aichi Farm West)",
+"愛知県庁前":"Aichi Kencho Mae(Aichi Prefectural Office)",
+"愛郷":"Aigo",
+"慈光寺前":"Jikoji-mae",
+"慶蔵地":"Keizouchi",
+"憩いの農園口":"Ikoi No Noenguchi",
+"憩の農園":"Ikoi-no-noen",
+"成岩栄町":"Narawa-sakaemachi",
+"成岩橋":"Narawabashi",
+"戦橋北":"Senbashi Kita",
+"戦橋南":"Senbashi Minami",
+"戸ケ崎":"Togasaki",
+"戸中おいでん広場":"Tochu Oiden Hiroba",
+"戸崎口":"Tosakiguchi",
+"戸崎町":"Tosaki Cho",
+"戸板口辻":"Toitakuchitsuji",
+"戸田谷":"Todagai",
+"才兼池":"Saiganeike",
+"打越":"Uchikoshi",
+"打越下":"Uchikoshishimo",
+"打越公民館":"Uchikoshi public hall",
+"扶桑町":"Fusocho",
+"折古戸":"Orifutto",
+"折平":"Oridaira",
+"折戸":"Orido",
+"折戸南":"Orido Minami",
+"折立":"Oritachi",
+"押井":"Oshii",
+"押井口":"Oshii Guchi",
+"押井宮之前":"Oshiimiyanomae",
+"押井浅之久保":"Oshiiasanokubo",
+"押山":"Oshiyama",
+"押山西":"Oshiyama Nishi",
+"押沢町":"Oshizawacho",
+"押沢町上":"Oshizawacho Kami",
+"振草局前":"Furikusa Kyoku Mae",
+"掛川小学校":"Kakegawashougakkou",
+"摺公民館":"Suri Kominkan",
+"改善センター":"Kaizen Center",
+"效範公民館前":"Kouhankouminkanmae",
+"教育センター":"Kyoiku Center",
+"文化の家":"Bunka no Ie",
+"文化の家北":"Bunka no Ie Kita",
+"文化センター":"Bunka Center",
+"文化センター［瀬戸市］":"Bunkasenta",
+"文化会館":"Bunka Kaikan",
+"文化会館入口":"Bunkakaikan Iriguchi",
+"文化会館北":"Bunka Kaikan Kita(Bunka Center North)",
+"斉藤":"Saito",
+"斉藤病院":"Saito Byoin(Saito Hospital)",
+"新上野ケ丘":"Shin-Uenogaoka",
+"新井":"Arai",
+"新井前":"Araimae",
+"新共栄橋北":"Shinkyoueibashikita",
+"新双竜橋北":"Shinsoryubashi Kita",
+"新和市":"Shin Waichi",
+"新在家":"Shinzaike",
+"新地公園西":"Shinchi Koen Nishi",
+"新城中学校":"Shinshiro Chugakko",
+"新城富永":"Shinshiro tominaga",
+"新城市役所":"Shinshiro Shiyakusho(Shinshiro City Hall)",
+"新城市民病院":"Shinshiro Shimim Byoin",
+"新城文化会館":"Shinshiro bunkakaikan",
+"新城総合公園（東側）":"Shinshiro Sogo Koen",
+"新城郵便局":"Shinshiro Yubinkyoku",
+"新城駅":"Shinshiro Eki(Shinshiro Station)",
+"新安城駅北口":"Shin Anjo Station kitaguchi",
+"新安城駅南口":"Shin Anjo Station minamiguchi",
+"新富町５丁目":"Shintomicho Gochome",
+"新居":"Arai",
+"新居屋久渕郷":"≈ Niiya Kyubuchigo",
+"新居屋憩の家":"≈ Niiya Ikoi no Ie",
+"新居屋西":"≈ Niiya West",
+"新屋":"Araya",
+"新屋辻":"Arayatsuji",
+"新川町":"Shinkawa-machi",
+"新川町駅":"Shinkawa-machi Eki(Shinkawa-machi Station)",
+"新師崎":"Shin-Morozaki",
+"新日鉄前駅前":"Shin Nittetsu-Mae Station",
+"新村":"Shinmura",
+"新林":"Shimbayashi",
+"新林保育園西":"Shimbayashi Hoikuen Nishi",
+"新栄七丁目":"Shinsakae 7-Chome",
+"新栄二丁目":"Shinsakae 2-Chome",
+"新栄小学校":"Shinei Shogakko",
+"新栄郵便局":"Shinsakae Yubinkyoku",
+"新桜通り":"Shinsakura Dori",
+"新水無瀬橋":"Shinminasebashi",
+"新池":"Shinike",
+"新池交流館":"Shin-ike Koryu-kan",
+"新池住宅前":"Shin-ike jutaku mae",
+"新海東":"Shinkaihigashi",
+"新渡場":"Shindoba",
+"新瀬戸駅":"Shinsetoeki",
+"新田":"Shinden",
+"新田会館":"Shinden Kaikan",
+"新田保育園":"Shinden Hoikuen",
+"新田公園":"Shinden Koen",
+"新田分団詰所":"Shindem Bundan Tsumesho",
+"新田北":"Shinden kita",
+"新田町":"Shindenchou",
+"新田町５丁目":"Shindencho Gochome",
+"新盛":"Shimmori",
+"新知東町２丁目":"Shinchihigashimachi2choume",
+"新石根":"Shinishine",
+"新舞子北":"Shin maiko kita",
+"新舞子台":"Shin maiko dai",
+"新舞子大口":"Shinmaikoooguchi",
+"新舞子駅前":"Shin maiko Station",
+"新豊田駅西":"Shintoyota Station Nishi",
+"新道町":"Shinmichi-machi",
+"新郷地域交流センター前":"Shingouchiikikouryuusentamae",
+"新鹿子田橋南":"Shinkanokodabashiminami",
+"新黒倉":"Shin Kurokura",
+"於大公園南":"Odai Koen Minami",
+"旅客ターミナルビル":"Passenger Terminal Bldg.",
+"日の出":"Hinode",
+"日下部":"Kusakabe",
+"日下部上":"Kusakabe Kami",
+"日余沢":"Hiyosawa",
+"日余沢下":"Hiyosawa Shimo",
+"日吉神社":"Hiyoshi Jinja",
+"日向":"Hinata",
+"日明下":"Hiakari Shimo",
+"日本福祉大学":"Nihon Fukushi University",
+"日本紙工・東海鋳造所前":"Nihonshiko-Tokaichuzosho Mae",
+"日東東山":"Nittohigashiyama",
+"日東東山北":"Nittohigashiyama Kita",
+"日生東山":"Nisseihigashiyama",
+"日生梅森園":"Nisseiumemorien",
+"日生梅森園前":"Nisseiumemorien-mae",
+"日進ニュータウン":"Nisshin Newtown",
+"日進公民館":"Nisshin Kōminkan",
+"日進団地":"Nisshin Danchi",
+"日進西高校":"Nisshin Nishi Koko(Nisshin Nishi Highschool)",
+"日進駅":"Nisshin Eki(Nisshin Station)",
+"日進駅南":"Nisshin Eki Minami",
+"日長台団地南":"Hinagadai danchi minami",
+"日長団地北":"Hinaga danchi kita",
+"日長団地東":"Hinaga danchi higashi",
+"日長団地西":"Hinaga danchi nishi",
+"日間賀島東港":"Himakajima East port",
+"日間賀島西港":"Himakajima West port",
+"日面口":"Hiomo Guchi",
+"日高町２丁目":"Hidakacho Nichome",
+"旧サイクリングターミナル前":"Kyu Cycling Terminal mae",
+"旧保健所":"Kyuhokenjo",
+"旧大浜警察署":"Kyū Ōhama Keisatsusho",
+"旧格納庫跡":"Kyukakunoukoato",
+"旧西浦中学校下":"Kyuunishiurachuugakkoushita",
+"旧開成小前":"Kyu Kaisei-sho Mae",
+"旧鳳来西こども園前":"Kyu Horainishi Kodomoem Mae",
+"旧鳳来西小前":"Kyu Horainishi-sho Mae",
+"旭ヶ丘ふれあい会館北":"Asahigaoka Fureai Kaikan Kita",
+"旭ヶ丘町山の手":"Asahigaoka-cho Yamanote",
+"旭ヶ丘町旭ヶ丘":"Asahigaoka-cho Asahigaoka",
+"旭ヶ丘町長洞":"Asahigaoka-cho Nagahora",
+"旭八幡":"Asahiyawata",
+"旭公園前":"Asahi koen mae",
+"旭前駅":"Asahimaeeki(Asahimae Station)",
+"旭前駅北":"Asahimaeeki Kita(Asahimae Station North)",
+"旭労災病院":"Asahi Rosai Byoin(Asahi Rosai Hospital)",
+"旭南５丁目":"Kyokunan5choume",
+"旭台3丁目":"Asahidai-sanchome(Asahidai 3)",
+"旭台第1号公園北":"Asahidai Daiichigo Koen Kita(Asahidai 1st Park North)",
+"旭台西":"Asahidai Nishi",
+"旭団地":"Asahidanchi",
+"旭大橋":"Asahiohashi",
+"旭平和墓園東":"Asahiheiwaboen Higashi",
+"旭東小学校東":"Kyokuto shogakko higashi",
+"旭桃台東":"Kyokutodai higashi",
+"旭桃台西":"Kyokutodai nishi",
+"旭郵便局":"Asahi Yubinkyoku",
+"旭野高東":"Asahinoko Higashi(Asahino High School East)",
+"旭２丁目":"Asahini-chome",
+"旭３丁目":"Asahi 3-chome",
+"旭４丁目":"Asahiyon-chome",
+"昇録公園前":"Shoroku Park",
+"昌全寺前":"Shozenji Mae",
+"明倫小学校西":"Meirin Elem. Sch. W.",
+"明大寺町":"Myodaiji Cho",
+"明川":"Asugawa",
+"明川局前":"Asugawakyoku Mae",
+"明工舎製作所南":"Meikosha Seisakusho Minami",
+"明柄":"Myougara",
+"明治川神社":"Meijigawa Jinja",
+"明知上":"Myouchikami",
+"明知上公民館":"Myouchikami public hall",
+"明知下公民館":"Myochishimo Kominkan",
+"明知保育園":"Myouchi nursery school",
+"明知口":"Myouchiguchi",
+"明石公園":"Akashi Kōen",
+"明祥プラザ・マーメイドパレス":"Meisho Plaza Mermaid Palace",
+"明賀中":"Asuganaka",
+"明賀堂":"Asugado",
+"明金":"Myogane",
+"星ヶ丘アパート":"Hoshigaoka Apart",
+"星ヶ丘エバグリーン":"Hoshigaoka Evergreen",
+"星ヶ丘メゾン":"Hoshigaoka Maison",
+"星城大学東":"Seijyo Univ. E.",
+"星川米穀店":"Hoshikawa Beikokuten",
+"星越公園":"Hoshigoekouen",
+"春日井インター西":"Kasugai Inter-Nishi",
+"春日井市役所":"Kasugai Shiyakusho (City Hall)",
+"春日井市民病院":"Kasugai Municipal Hospital",
+"春日井農協前":"Kasugainokyo-Mae",
+"春日井駅":"Kasugai Eki (Station)",
+"春日井駅前":"Kasugai Ekimae(Kasugai Station)",
+"春日井駅南口":"Kasugai Eki Minami-Guchi",
+"春日井高等特別支援学校":"Kasugai Koto Tokubetsu Shien Gakko",
+"春日東":"Kasuga Higashi",
+"春日浦県営住宅":"Kasugaurakeneijuutaku",
+"春日町":"Kasuga-machi",
+"春日眼科":"Kasuga-ganka",
+"昭和の森口":"Shouwa No Mori Guchi",
+"昭和１丁目":"Showa-Itchome",
+"昭和１号公園":"Showa Ichigo Koen",
+"昭和２丁目":"Showa-Nichome",
+"昭和３丁目":"Showa-Sanchome",
+"昭和４丁目":"Showa-Yonchome",
+"昭和５丁目":"Showa-Gochome",
+"昭林公園":"Shorin Koen",
+"晴丘":"Haruoka",
+"晴丘北":"Haruoka Kita",
+"晴丘町東":"Haruoka-cho Higashi",
+"曲り":"Magari",
+"更生橋":"Kosei-bashi",
+"曽野":"Sono",
+"曽野口":"Sonoguchi",
+"曽野橋":"Sonobashi",
+"曽野稲荷前":"Sonoinarimae",
+"替地":"Kaechi",
+"月":"Tsuki",
+"月原丸山":"Wachibaramaruyama",
+"月原公民館":"Wachibara Kominkan",
+"月原加茂橋":"Wachibara Kamobashi",
+"月瀬":"Tsukize",
+"月瀬日向":"Tsukizehiyomo",
+"月見橋南":"Tsukimi-Bashi Minami",
+"有洞薬師堂":"Uto Yakushido",
+"有間":"Amma",
+"朝倉駅前":"Asakura Station",
+"朝宮公園北":"Asamiya Koen-Kita",
+"朝宮公園南":"Asamiya Koen-Minami",
+"朝宮神社東":"Asamiya Jinjya-Higashi",
+"朝日町":"Asahimachi",
+"朝日町東":"Asahimachi higashi",
+"朝日町西":"Asahimachi nishi",
+"朝日町２丁目":"Asahimachi-Nichome",
+"朝日町４丁目":"Asahimachi-Yonchome",
+"朝日町７丁目":"Asahimachi-Nanachome",
+"木和田口":"Kiwada Guchi",
+"木庭":"Komba",
+"木庭西":"Komba nishi",
+"木戸":"Kido",
+"木瀬三箇口":"Kisesanga Guchi",
+"木瀬中":"Kisenaka",
+"木瀬口":"Kise Guchi",
+"木田駅":"≈ Kida Station",
+"末広町":"Suehirocho",
+"末広町１丁目":"Suehirocho Itchome",
+"本並":"Honnami",
+"本地ヶ原":"Honjigahara",
+"本地ヶ原東公園":"Honjigaharahigashi Koen(Honjigaharahigashi Park)",
+"本地会館":"Honjikaikan",
+"本地住宅":"Honjijutaku",
+"本地住宅南":"Honjijutaku Minami",
+"本地南部集会所":"Honjinanbushuukaisho",
+"本地原小":"Honjigaharasho(Honjigahara Elementary School)",
+"本林":"Hombayashi",
+"本田町":"Hondacho",
+"本田町川端":"Hondachokawahata",
+"本町":"Hommachi",
+"本米野木":"Motokomenoki",
+"本郷":"Hongo",
+"本郷町":"Hongouchou",
+"本長篠駅前":"Honnagashino Ekimae(Honnagashino Station)",
+"杁ケ池公園西":"Irigaike Koen Nishi",
+"杁ケ池公園駅北口":"Irigaike Koen Eki Kitaguchi",
+"杁ケ池公園駅南口":"Irigaike Koen Eki Minamiguchi",
+"杉下":"Sugishita",
+"杉本":"Sugimoto",
+"杉本九沢":"Sugimotokuzawa",
+"杉本境久保":"Sugimotosakainokubo",
+"杉本稲葉下":"Sugimotoinaba Shita",
+"杉橋":"Sugihashi",
+"村木神社":"Muraki Jinja",
+"村高":"Muradaka",
+"来迎寺町公民館":"Raikojicho Kominkan",
+"東ヶ丘":"Higashigaoka",
+"東上松":"Higashiuematsu",
+"東中学校":"Higashi Chugakko",
+"東中学校西":"Higashichugakko Nishi(Higashi Junior High School West)",
+"東中金":"Higashinakagane",
+"東中須":"Higashi Nakazu",
+"東京製綱前":"Toukyouseikoumae",
+"東仙台":"Tosendai",
+"東保見こども園前":"Higashihomi Kodomoen Mae",
+"東保見小学校前":"Higashihomi Shogakko Mae",
+"東保見町大門":"Higashihomichodaimon",
+"東出川":"Higashi Degawa",
+"東刈谷保育園西":"Higashikariya Hoikuen Nishi",
+"東刈谷市民センター":"Higashikariya Shimin Center",
+"東刈谷町１丁目":"Higashikariyacho Itchome",
+"東刈谷町２丁目":"Higashikariyacho Nichome",
+"東刈谷駅北口":"Higashi-Kariya Station Kitaguchi",
+"東刈谷駅南口":"Higashikariya Station Minamiguchi",
+"東別所":"Bessho Danchi",
+"東前":"Higashimae",
+"東加木屋":"Higashi-Kagiya",
+"東半月":"Higashi-Hantsuki",
+"東印場橋":"Higashi Imbabashi(Higashi Imba Bridge)",
+"東吉川":"Higashi-Yoshikawa",
+"東名古屋病院":"Higashi Nagoya Byoin(Higashi Nagoya Hospital)",
+"東名西公園":"Tomeinishi Koen(Tomeinishi Park)",
+"東大久手":"Higashiokute",
+"東大堀":"Higashiobori",
+"東大堀東":"Higashiobori E.",
+"東大平地":"Higashioohirachi",
+"東大手":"Higashi Ote",
+"東大見SB待合所":"Higashiomi School Bus Machiaijo",
+"東大見集会所":"Higashiomi Shukaijo",
+"東大谷":"Higashiootani",
+"東大道":"Higashi Daido",
+"東大高":"Higashiōdaka",
+"東太田口":"Higashi Ota Guchi",
+"東奈良子集会所":"Higashi Narashi Shukaijo",
+"東尾":"Higashio",
+"東山いこいの家":"Higashiyamaikoinoie",
+"東山グランド":"Higashiyama Ground",
+"東山住宅":"Higashiyama Jutaku",
+"東山保育園北":"Higashiyama Daycare Center N.",
+"東山台":"Higashiyamadai",
+"東山小学校":"Higashiyamashougakkou",
+"東山町":"Higashiyamacho",
+"東山町５丁目":"Higashiyamacho-Gochome",
+"東岡田":"Higashi-Okada",
+"東岨":"Higashisowa",
+"東広瀬団地":"Higashihirose Danchi",
+"東広瀬団地上":"Higashihirose Danchi Kami",
+"東戸甫井":"Higashitoboi",
+"東新切":"Higashijinkiri",
+"東新町":"Toshincho",
+"東新町駅":"Higashishimmachi Eki",
+"東新町２丁目":"Toshincho Nichome",
+"東曽野農業倉庫":"Higashisononougyousouko",
+"東板山":"Higashi-Itayama",
+"東栄":"Toei",
+"東栄インター":"Toei Inter",
+"東栄中村":"Toei Nakamura",
+"東栄二丁目":"Toei nichome",
+"東栄公園":"Toei Koen",
+"東栄小学校前":"Toei Shogakko Mae",
+"東栄小東":"Toeisho Higashi(Toei Elementary School East)",
+"東栄市原":"Toei Ichihara",
+"東栄町交差点":"Toei-cho Kosaten",
+"東栄町役場前":"Toeicho Yakuba Mae",
+"東栄診療所前":"Toei Shinryojo Mae",
+"東栄駅前":"Toei Eki Mae(Toei Station)",
+"東栄駅北":"Toei Eki Kita",
+"東樽水":"Higashitarumizu",
+"東浅井":"Higashiazai",
+"東浜":"Higashihama",
+"東浦住宅集会所（旧アイプラザ）":"Higashiura Jutaku Shukaijo (Kyu Ai Plaza)",
+"東浦町役場":"Higashiuracho Yakuba(Higashiura Town Office)",
+"東浦知多インター東":"Higashiurachita Interchange Higashi",
+"東浦知多インター西":"Higashiurachita Interchange Nishi",
+"東浦郵便局":"Higashiura Yubinkyoku",
+"東浦駅":"Higashiura Station",
+"東浦高校下":"Higashiura Koko Shita",
+"東海ポンプ場南":"Tokai pompujo minami",
+"東海北郵便局前":"Tokai-kita Post Office",
+"東海南高校前":"Tokai-Minami High Sch.",
+"東海学園大学":"Tokai Gakuen university",
+"東海学園大学西":"Tokai Gakuen university west",
+"東海市リサイクルセンター前":"Tokai Recycle Center",
+"東海市創造の杜交流館南":"Tokai Forest of Creation Exchange Center S.",
+"東海市役所":"Tokai City Hall",
+"東海市役所南":"Tokai shiyakusho minami",
+"東海市民体育館前":"Tokai Citizen Gym.",
+"東海市消防本部前":"Tokai Fire Headquarter",
+"東海市消防署北出張所前":"Tokai Fire Station Northern Branch Office",
+"東海市消防署南出張所前":"Tokai Fire Station Southern Branch Office",
+"東海市立中央図書館前":"Tokai Centranslationl Library",
+"東海理化前":"Tokai-rika Mae",
+"東海理化東":"Tokai-rika Higashi",
+"東海町七丁目":"Tokai-machi 7",
+"東渡合集会所":"Higashidoai Shukaijo",
+"東田":"Azumada",
+"東田中":"Higashitanaka",
+"東田面":"Higashidamen",
+"東畑":"Higashihata",
+"東知立":"Higashichiryu",
+"東神明町":"Higashi Shimmyo-Cho",
+"東端":"Higashibata",
+"東端保育園":"Higashibata Hoikuen",
+"東竹ノ輪":"Higashi-takenowa",
+"東米泉町":"Higashikomeizumichou",
+"東組２":"Higashigumi 2",
+"東脇":"Higashiwaki",
+"東萩平":"Higashihagihira",
+"東萩平大平":"Higashihagihiraodaira",
+"東萩平糯田":"Higashihagihiramochida",
+"東豊田":"Higashitoyota",
+"東赤重町":"Higashiakashigechou",
+"東部まちづくりセンター":"Toubumachizukurisenta",
+"東部プラザ":"Tōbu Plaza",
+"東部中":"Tobu-chu",
+"東部交番":"Toubukouban",
+"東部公民館":"Toubukouminkan",
+"東部市民センター":"Tobu Shimin Center(Tobu Civic Center)",
+"東部市民館":"Tobu Shiminkan",
+"東部福祉会館北":"Tobu Fukushi Kaikan Kita",
+"東郷東小学校":"Togo-higashi Shogakko",
+"東郷西小学校前":"Tougounishisyougakkoumae",
+"東野":"Higashino",
+"東野口":"Higashino-Guchi",
+"東野小学校南":"Higashino Shogakko Minami",
+"東野新町":"Higashino Shimmachi",
+"東野町":"Higashino-Cho",
+"東野町西３丁目":"Higashino-Cho Nishi 3-Chome",
+"東長峰":"Higashi-Nagamine",
+"東陣取山":"Higashijintoriyama",
+"東陽町":"Toyocho",
+"松の本住宅前":"Matsunomoto Jutaku Mae",
+"松下":"Matsushita",
+"松井整形前":"Matsui Seikeimae",
+"松区　秋津神社":"Matsukuakitsujinja",
+"松原中学校":"Matsubara Chugakko",
+"松原小学校前":"Matsubara Shogakko-Mae",
+"松坂町５丁目":"Matsuzakacho Gochome",
+"松山小学校":"Matsuyama Syogakko",
+"松嶺町":"Matsuminecho",
+"松嶺町中":"Matsuminechonaka",
+"松平中学校前":"Matsudaira Chugakko Mae",
+"松平支所前":"Matsudaira Shisho Mae",
+"松平橋":"Matsudairabashi",
+"松平郷":"Matsudairago",
+"松新橋南":"Matsushin-Bashi Minami",
+"松木平":"Matsukidaira",
+"松栄町２丁目":"Shoeicho Nichome",
+"松江町":"Matsue-machi",
+"松河戸交番北":"Matsukawado Koban Kita",
+"松河戸交番東":"Matsukawado Koban Higashi",
+"松河戸住宅":"Matsukawado Jyutaku",
+"松田公民館":"Matsuda Kominkan",
+"松田神社":"Matsuda Jinja",
+"板倉町２丁目":"Itakuracho Nichome",
+"板倉町３丁目":"Itakuracho Sanchome",
+"板山":"Itayama",
+"林島町":"Hayashijima-Cho",
+"林添":"Hayashizore",
+"林添寺脇":"Hayashizoreterawaki",
+"林間":"Rimma",
+"枝下":"Shidare",
+"枝下坂上":"Shidaresaka Ue",
+"枝下平岩":"Shidarehiraiwa",
+"枦木":"Roboku",
+"柏井北公園":"Kashiwaikita Koen(Kashiwaikita Park)",
+"柏原公民館":"Kashiwabarakouminkan",
+"柏原町２丁目":"Kashihara-Cho 2-Chome",
+"柏原町３丁目":"Kashihara-Cho 3-Chome",
+"柏原町５丁目":"Kashihara-Cho 5-Chome",
+"柏原西":"Kashiwabaranishi",
+"柏森駅":"Kashiwamori-Eki(Kashiwamori Station)",
+"柏洞":"Kashiwabora",
+"柱":"Hashira",
+"柱西":"Hashira-nishi",
+"柱郷":"Hashirago",
+"柳町":"Yanagimachi",
+"柿ノ木":"Kakinoki",
+"柿平":"Kakidaira",
+"柿本":"Kakimoto",
+"柿本城跡（道の駅鳳来三河三石）":"Kakimotojoato",
+"柿碕":"Kakisaki",
+"柿野口":"Kagino Guchi",
+"栃ノ沢辻":"Tochinosawatsuji",
+"栃本辻":"Tochimototsuji",
+"栃本集会所":"Tochimoto Shukaijo",
+"栄":"Sakae",
+"栄中学校":"Sakae Chugakko",
+"栄小学校東":"Sakae Shogakko-Higashi",
+"栄町":"Sakaemachi",
+"栄町二丁目":"Sakaemachi 2-chome",
+"栗山町":"Kuriyama-machi",
+"栗島":"Kurijima",
+"根の鼻町集会所":"Nenohana-cho Syukaijo",
+"根崎":"Nesaki",
+"根崎東":"Nesaki higashi",
+"根崎西":"Nesaki nishi",
+"根羽":"Neba",
+"桂公民館前":"≈ Katsura Community Center",
+"桂北海道":"≈ Katsura Hokkaido",
+"桂親田":"≈ Katsura Oyada",
+"桃ヶ丘１丁目":"Momogaoka Itchome",
+"桃ヶ丘２丁目":"Momogaoka Nichome",
+"桃花台センター":"Tokadai Center",
+"桃花台センター東":"Tokadai Center Higashi",
+"桃花台南":"Tokadai Minami",
+"桃花台西":"Tokadai Nishi",
+"桃陵中学校前":"Toryo Chugakko Mae",
+"桃陵中学校東":"Toryo Chugakko Higashi",
+"桐久保":"Kirikubo",
+"桑下":"Kuwashita",
+"桑原公園":"Kuwabara Koen",
+"桑原田倉庫前":"Kuwaharada Soko Mae",
+"桑平":"Kuwadaira",
+"桜":"Sakura",
+"桜ヶ丘町一丁目":"Sakuragaoka-cho-itchome(Sakuragaoka-cho 1)",
+"桜ヶ丘町三丁目":"Sakuragaoka-cho-sanchome(Sakuragaoka-cho 3)",
+"桜井中央公園":"Sakurai Chuo Koen",
+"桜井眼科医院":"Sakuraigankaiin",
+"桜井駅":"Sakurai Station",
+"桜井駅北":"Sakurai Station kita",
+"桜井駅東":"Sakurai Station higashi",
+"桜公園":"Sakura park",
+"桜公園口":"Sakura Koenguchi",
+"桜橋":"Sakurabashi",
+"桜淵公園":"Sakurabuchi-Koen",
+"桜町":"Sakuramachi",
+"桜町前駅南":"Sakuramachi-mae Eki Minami(Sakuramachi-mae Station South)",
+"桜町前駅西":"Sakuramachi-mae Eki Nishi(Sakuramachi-mae Station West)",
+"桜５丁目":"Sakurago-chome",
+"桧原":"Hibara",
+"桧原公会堂":"Hibarakouminkan",
+"桶狭間古戦場伝説地":"Okehazama Kosenjo Densetsuchi",
+"梅が丘":"Umegaoka",
+"梅が丘こども園":"Umegaoka kodomoen",
+"梅が丘二丁目":"Umegaoka 2-chome",
+"梅が丘１号公園":"Umegaoka1goukouen",
+"梅の館":"Umenoyakata",
+"梅の館口":"Umenoyakata guchi",
+"梅坪町":"Umetsubocho",
+"梅坪駅":"Umetsubo Station",
+"梅森":"Umemori",
+"梅森保育園":"Umemori Hoikuen",
+"梅森台":"Umemoridai",
+"梅森台三丁目":"Umemoridai Sanchome",
+"梅森台中":"Umemoridai Naka",
+"梅森台五丁目":"Umemoridai Gochome",
+"梅森台西":"Umemoridai Nishi",
+"梨の木":"Nashinoki",
+"梨子ノ木北":"Nashinokikita",
+"梨子ノ木南":"Nashinokiminami",
+"梨野上":"Nashino Kami",
+"梨野下":"Nashino Shimo",
+"梨野大下り":"Nashino Ookudari",
+"梶村第一住宅前":"≈ Kajimura No. 1 Housing",
+"棒の手広場前":"Bonote Hiroba Mae",
+"棚尾公民館":"Tanao Kōminkan",
+"棚尾区民館":"Tanao Kōminkan",
+"棚尾本町":"Tanao Honmachi",
+"森":"Mori",
+"森3号公園":"≈ Mori Park No. 3",
+"森4丁目":"≈ Mori 4-chome",
+"森5丁目":"≈ Mori 5-chome",
+"森山弁才天":"≈ Moriyama Benzaiten",
+"森岡一色畑":"Moriokaisshikibata",
+"森岡中町":"Moriokanakamachi",
+"森岡八幡社":"Morioka hachimansha",
+"森岡台":"Moriokadai",
+"森岡台中央":"Moriokadai Chuo",
+"森岡自然公園":"Morioka Shizen Koen",
+"森岡自然公園前":"Morioka shizen koen mae",
+"森岡高峯":"Moriokatakamine",
+"森林公園":"Shinrin Koen(Forest Park)",
+"森観音":"Morikannon",
+"植出町":"Uedashi-machi",
+"植物工場つくらぼ前":"Shokubutsukojo Tsukurabo Mae",
+"椎平橋":"Shiidaira-bashi",
+"椙山女学園大":"Sugiyama Jogakuendai(Sugiyama Jogakuen University)",
+"椿立上":"Tsubakidachi Kami",
+"楠":"Kusu",
+"業務センター前":"Gyomu Center Mae",
+"楽市街道名古屋店":"Rakuichikaido Nagoyaten",
+"榊":"Sakaki",
+"榊原整形外科":"Sakakibaraseikeigeka",
+"榊野":"Sakakino",
+"榎前":"Enokimae",
+"榎前北":"Enokimae kita",
+"榎戸":"Enokido",
+"権現公会堂":"Gongenkoukaidou",
+"権現町":"Gongen-machi",
+"権田":"Gonda",
+"横山":"Yokoyama",
+"横山南":"Yokoyama minami",
+"横山町寺田":"Yokoyamacho Terada",
+"横川":"Yokogawa",
+"横川公民館":"Yokogawa Kouminkan",
+"横引":"Yokobiki",
+"横手":"Yokote",
+"横町屋敷":"Yokomachi Yashiki",
+"横須賀小学校北":"Yokosuka Elem.Sch. N.",
+"横須賀高校前":"Yokosuka koko mae",
+"樫谷下":"Kashage",
+"樽水":"Tarumi",
+"橋田地区振興会館":"Hashidachikushinkoukaikan",
+"橦木北":"Syumoku Kita",
+"欠藪":"Kakeyabu",
+"欠間":"Kakema",
+"正名":"Shona",
+"武節宮前":"Busetsumiya Mae",
+"武節町":"Busetsumachi",
+"武蔵塚":"Musashizuka",
+"武豊中央公園":"Taketoyochūōkōen",
+"武豊町役場":"Taketoyochōyakuba",
+"武豊高校東":"Taketoyokōkōhigashi",
+"歴史公園北":"Rekishi Koen Kita",
+"歴史公園西":"Rekishi Koen Nishi",
+"歴史博物館":"Rekishi Hakubutsukan",
+"歴史民俗博物館前":"Rekishiminzokuhakubutsukanmae",
+"歴史資料館":"Rekishi Shiryokan",
+"段の上":"Dannoue",
+"段留公園":"Dandome Koen",
+"殿町":"Tonomachi",
+"毘森公園":"Himori Koen",
+"気噴町":"Kibuki-Cho",
+"気噴町西":"Kibuki-Cho Nishi",
+"水別":"Mizuwakare",
+"水別広場":"Mizuwakare Hiroba",
+"水南町":"Suinanchou",
+"水深":"Mizubuka",
+"水源平和":"Suigenheiwa",
+"水無瀬中学校":"Minasechuugakkou",
+"水野中橋":"Mizunonakabashi",
+"水野支所":"Mizunoshisho",
+"水野駅":"Mizunoeki",
+"永井":"Nagai",
+"永吉":"Nagayoshi",
+"永吉南":"Nagayoshi Minami",
+"永太郎":"Eitaro",
+"永良":"Nagara",
+"汐田町":"Shiota-machi",
+"江南駅":"Konan Eki(Konan Station)",
+"江原":"Ewara",
+"江原東":"Ewara Higashi",
+"池島":"Ikejima",
+"池島沢中":"Ikejimasawanaka",
+"池浦西":"Ikeura nishi",
+"沖之島中折":"≈ Okinoshima Nakaori",
+"沖之島交差点北":"≈ Okinoshima Intersection North",
+"沖村保育園":"Okimura Hoikuen",
+"沖村東ノ郷":"Okimura Higashinogo",
+"沖村沖浦":"Okimura Okiura",
+"沢ノ堂前":"Sawanodo Mae",
+"沢ノ堂新橋":"Sawanodoshimbashi",
+"沢渡橋":"Sawatari-bashi",
+"河北二丁目":"Kogita Nichome",
+"河北学供前":"Kogita Gakkyo Mae",
+"河和山":"Kowayama",
+"河和港":"Kowa port",
+"河和駅":"Kowa Station",
+"河野":"Kawano",
+"油ヶ淵水辺公園前":"Aburagafuchi Mizube Koenmae",
+"油ヶ渕遊園地":"Aburagafuchi Yūenchi",
+"油渕町":"Aburafuchi-machi",
+"泉田町城前":"Izumidacho Shiromae",
+"泉田町大久屋":"Izumidacho Okuya",
+"泉田町折戸":"Izumidacho Orido",
+"泉田町欠ノ上":"Izumidacho Kakenoue",
+"泉田町絵下城":"Izumidacho Egeziro",
+"泉町":"Izumicho",
+"泉町１丁目":"Izumicho-Icchome",
+"法光寺":"Hokoji",
+"法光寺工業団地前":"Hokoji Kogyo-danchi Mae",
+"法務局西尾支局南":"Homu-kyoku Nishio-shikyoku Minami",
+"法性院前":"Hosshoin Mae",
+"法成寺公会堂":"Hojoji Kokaido",
+"泡池":"Awaike",
+"泰岳寺東":"Taigakuji Higashi",
+"洞ケ山":"Dogayama",
+"津川":"Tsugawa",
+"洲原公園北口":"Suhara Koen Kitaguchi",
+"洲原温水プール":"Suhara Onsui Pool",
+"浄厳寺前":"Jogonji Mae",
+"浄水口":"Josui Guchi",
+"浄水小学校西":"Josui Shogakko Nishi",
+"浄水町原山":"Josuichoharayama",
+"浄水駅":"Josui Station",
+"浄水駅北":"Josui Station Kita",
+"浅田北":"Asada Kita",
+"浅田区民会館":"Asada Kumin Kaikan",
+"浅畑":"Asabata",
+"浅草":"Asakusa",
+"浅谷":"Azakai",
+"浅谷不動":"Azakaifudo",
+"浅野会館":"Asano Kaikan",
+"浅間下":"Sengenshita",
+"浅間町":"Asama-machi",
+"浜尾区民館":"Hamao Kōminkan",
+"浜尾橋":"Hamao-bashi",
+"浜屋":"Hamaya",
+"浜新田東":"Hamashinden E.",
+"浜田整形外科・内科前":"Hamada orthopedic Surgeon and Internist Clinic mae",
+"浜須賀":"Hamasuka",
+"海上保安庁前":"Kaijo hoancho mae",
+"海浜水族館":"Kaihin Suizokukan",
+"海田川":"Kaidagawa",
+"消防北分署":"Shōbō Kita Bunsho",
+"消防本部南":"Shobo Honbu Minami",
+"消防防災センター":"Syoubou Bousai Center",
+"淑徳大学":"Shukutoku Daigaku",
+"深山茶屋":"Miyamachaya",
+"深池":"Fukaike",
+"深渡":"Fukawatari",
+"深見":"Fukami",
+"添沢":"Soezawa",
+"清崎":"Kiyosaki",
+"清水":"Shimizu",
+"清水が丘２丁目":"Shimizugaoka2choume",
+"清水団地東":"Shimizu-Danchi E.",
+"清水野":"Shimizuno",
+"済衆館病院":"Saishukan Byoin(Saishukan Hospital)",
+"渋川福祉センター西":"Shibukawa Fukushi Center Nishi(Shibukawa Welfare Center West)",
+"渋谷町１丁目":"Shibuyacho-Icchome",
+"渋谷町２丁目":"Shibuyacho-Nichome",
+"渋谷町３丁目":"Shibuyacho-Sanchome",
+"渡内":"Watauchi",
+"渡船場口":"Tosemba Guchi",
+"湖西町":"Kosei-machi",
+"湯谷":"Yuya",
+"湯谷温泉駅南":"Yuya Onsen Eki Minami",
+"湯野島":"Yunoshima",
+"満国寺前":"Mankokuji-mae",
+"源氏":"Genji",
+"源氏町":"Genji-machi",
+"源田谷":"Gendatani",
+"滝川":"Takikawa",
+"漆島":"Urushijima",
+"漆瀬":"Urushize",
+"漆畑坂":"Urushibatasaka",
+"漆畑辻":"Urushibatatsuji",
+"潮見大橋":"Shiomi Ōhashi",
+"濁池":"Nigoriike",
+"瀬戸":"Seto",
+"瀬戸グリーンセンター":"Setogurinsenta",
+"瀬戸口駅":"Setoguchieki",
+"瀬戸口駅北口":"Setoguchiekikitaguchi",
+"瀬戸川":"Setogawa",
+"瀬戸市役所":"Setoshiyakusho",
+"瀬戸市立図書館":"Setoshiritsutoshokan",
+"瀬戸駅前":"Setoekimae",
+"烏洞橋":"Karasubora-Bashi",
+"無我苑":"Mugaen",
+"無量寺前":"Muryoujimae",
+"熊之庄城ノ屋敷":"Kumanosho Shironoyashiki",
+"熊之庄小烏":"Kumanosho Kogarasu",
+"熊之庄小烏北":"Kumanosho Kogarasu Kita",
+"熊味":"Kumami",
+"熊味西":"Kumaminishi",
+"熊打":"Kumauchi",
+"熊田":"Kumada",
+"熊野":"Kumano",
+"熊野大神社":"Kumano Daijinja",
+"熊野町":"Kumano-Cho",
+"熊野町６丁目":"Kumanocho Rokuchome",
+"熊野神社":"Kumano Jinja",
+"熊野神社北":"Kumano Jinja Kita",
+"熱池":"Niike",
+"片名":"Katana",
+"片場大石":"Kataba Oishi",
+"片場天王森西":"Kataba Tennomori Nishi",
+"片平":"Katahira",
+"片平東":"Katahira Higashi",
+"片草町民会館":"Katakusachouminkaikan",
+"片葩小学校西":"Kataha Shogakko Nishi",
+"牛地":"Ushiji",
+"牛田駅北":"Ushida Station Kita",
+"牛田駅南":"Ushida Station Minami",
+"牧ノ嶋":"Makinoshima",
+"牧野口":"Makino Guchi",
+"特別支援学校":"Tokubetsu Shien Gakko",
+"犬ヶ坪公園":"Inugatsubo Koen",
+"犬伏川下":"Inubusegawa Shimo",
+"犬伏橋":"Inubusebashi",
+"犬飼公会堂":"Inukai Kokaido",
+"狩宿町やまひこ前":"Karijuku-cho Yamahiko Mae",
+"狩宿町三丁目":"Karijuku-cho-sanchome(Karijuku-cho 3)",
+"猪伏釜":"Ibushigama",
+"猿投コミセン南":"Sanagekomisen Minami",
+"猿投北交流館西":"Sanagekitakoryukan Nishi",
+"猿投登山口":"Sanage Tozanguchi",
+"猿投神社前":"Sanage Jinja Mae",
+"猿投神郷":"Sanagejingo",
+"猿投駅":"Sanage Station",
+"猿海老":"Saruebi",
+"猿海老口":"Saruebiguchi",
+"猿渡橋":"Sawataribashi",
+"猿田":"Saruta",
+"玉野":"Tamano",
+"王子町":"Oji-Cho",
+"玖老勢":"Kuroze",
+"瑞穂通１丁目":"Mizuho Dori 1-Chome",
+"瑞竜口":"Zuiryu Guchi",
+"瑞鳳橋":"Zuihobashi(Zuiho Bridge)",
+"甚目寺南中学校前":"≈ Jimokuji South Junior High School",
+"甚目寺大渕":"≈ Jimokuji Obuchi",
+"甚目寺市場":"≈ Jimokuji Ichiba",
+"甚目寺松山":"≈ Jimokuji Matsuyama",
+"甚目寺流":"≈ Jimokuji Nagare",
+"甚目寺総合福祉会館":"≈ Jimokuji Welfare Hall",
+"甚目寺西小学校前":"≈ Jimokuji West Elementary School",
+"甚目寺観音前":"≈ Jimokuji Kannon",
+"甚目寺須原":"≈ Jimokuji Suhara",
+"甚目寺駅":"≈ Jimokuji Station",
+"生きがいセンター":"Ikigai Center",
+"生涯学習プラザ":"Shogai Gakushu Plaza(Lifelong Learning Plaza)",
+"生見町":"Haemicho",
+"生路":"Ikuji",
+"生路コミュニティセンター":"Ikuji Community Center",
+"生路分団詰所北":"Ikujibundan Tsumesho Kita",
+"生路口":"Ikuji Guchi",
+"生路小学校北":"Ikuji Shogakko Kita",
+"生路門田":"Ikujikadota",
+"産子山":"Ubusuyama",
+"産業団地西":"Sangyo-danchi Nishi",
+"産業技術センター":"Sangyo Gijutsu Center",
+"産直若林":"Sanchoku Wakabayashi",
+"田ノ士里":"Tanoshiri",
+"田原":"Tabara",
+"田口":"Taguchi",
+"田口高校前":"Taguchi Koko Mae",
+"田地山住宅":"Denjiyama Jutaku",
+"田尻町":"Tajiri-machi",
+"田峯":"Damine",
+"田津原":"Tatsuhara",
+"田津原下":"Tatsuhara Shimo",
+"田津原河合":"Tatsuharakawai",
+"田籾":"Tamomi",
+"田茂平":"Tamodaira",
+"田貫":"Tanuki",
+"甲村クリニック":"Komura Clinic",
+"申待":"Sarumachi",
+"町営小口住宅":"Choei-oguchi Jutaku",
+"白倉SB待合所":"Shirakura School Bus Machiaijo",
+"白山":"Hakusan",
+"白山上":"Shirayama Kami",
+"白山南":"Shirayama Minami",
+"白山持アラバ":"Shirayama Mochiaraba",
+"白山町":"Hakusan-Cho",
+"白山町４丁目":"Shirayama-Cho 4-Chome",
+"白山社":"Hakusansha",
+"白山神社":"Hakusanjinja",
+"白山西屋下":"Shirayama Nishiyashita",
+"白岩口":"Shiraiwaguchi",
+"白岩町":"Shiraiwachou",
+"白川":"Shirakawa",
+"白拍子":"Shirabyoshi",
+"白拍子橋東":"Shirabyoshi Brdg. E.",
+"白沢町":"Shirosawa-machi",
+"白石":"Shiroishi",
+"白鳥神社前":"Shiratori Jinja Mae",
+"白鳳町一丁目":"Hakuho-cho-itchome(Hakuho-cho 1)",
+"百々橋":"Doudobashi",
+"百々町":"Dodocho",
+"百々目木":"Dodomeki",
+"百年草":"Hyakunenso",
+"百月":"Dozuki",
+"百田SB待合所":"Hyakuta School Bus Machiaijo",
+"百石":"Hyakkoku",
+"百石南":"Hyakkoku minami",
+"百間滝口":"Hyakkendaki Guchi",
+"的場":"Matoba",
+"皿池":"Saraike",
+"盛田味の館口":"Moritaajinoyakataguchi",
+"相生の丘":"Aioinoka",
+"相生の松":"Aioinomatsu",
+"相生町東":"Aioi-machi Higashi",
+"相生町西":"Aioi-machi Nishi",
+"相野山福祉会館":"Ainoyama Fukushi Kaikan",
+"県営住宅":"Kenei Jutaku",
+"県営住宅前":"Ken-ei Jutaku Mae",
+"県営住宅口":"Kenei Jutaku Guchi",
+"県営東浦住宅":"Kenei Higashiura Jutaku",
+"県営西春住宅":"Kenei Nishiharu Jutaku",
+"県営鶴が浜住宅":"Kenei Tsurugahamajutaku",
+"睦平":"Mutsudaira",
+"矢曽根北":"Yazone-kita",
+"矢曽根南":"Yazone-minami",
+"矢曽根西":"Yazone Nishi",
+"矢木沢":"Yagisawa",
+"矢梨":"Yanashi",
+"矢梨海岸":"Yanashi kaigan",
+"矢田公民館":"Yatakouminkan",
+"矢田小南":"Yata-sho Minami",
+"矢田小東":"Yata-sho Higashi",
+"矢田西":"Yatanishi",
+"知北平和公園":"Chihoku Heiwa Koen",
+"知北平和公園前":"Chihoku Heiwa Park",
+"知多半田駅":"Chita Handa Station",
+"知多厚生病院前":"Chita Kosei Hospital mae",
+"知多武豊駅":"Chitataketoyoeki",
+"知多翔洋高校前":"Chitashouyoukoukoumae",
+"知多警察署":"Chita keisatsusho",
+"知幸部":"Chikobe",
+"知立団地高根":"Chiryu Danchi Takane",
+"知立市役所":"Chiryu Shiyakusho(City Hall)",
+"知立市役所南":"Chiryu Shiyakusho Minami",
+"知立幼稚園":"Chiryu Yochien",
+"知立老人保健施設":"Chiryu Rojin Hokenshisetsu",
+"知立駅":"Chiryu Station",
+"石兼":"Ishigane",
+"石兼西":"Ishigane Nishi",
+"石堂":"Ishido",
+"石塚":"Ishizuka",
+"石塚公園":"Ishizuka Koen",
+"石川橋":"Ishikawabashi",
+"石川橋北":"Ishikawabashikita",
+"石川病院":"Ishikawabyōin",
+"石橋":"Ishibashi",
+"石橋公園":"Ishibashi Koen",
+"石橋大日":"Ishibashi Dainichi",
+"石橋町":"Ishibashi-machi",
+"石浜コミュニティセンター":"Ishihama Community Center",
+"石浜住宅口":"Ishihama Jutaku Guchi",
+"石浜南":"Ishihama Minami",
+"石田":"Ishida",
+"石田町":"Ishidachou",
+"石畳ふれあい広場":"Ishidatamifureai Hiroba",
+"石神":"Ishigami",
+"石神南":"Ishigami Minami",
+"石野":"Ishino",
+"石野の里":"Ishinonosato",
+"石野交流館":"Ishino Koryukan",
+"石野町":"Ishinocho",
+"石野運動広場前":"Ishinoundo Hiroba Mae",
+"石野郵便局":"Ishino Yubinkyoku",
+"石飛ミニストップ前":"Ishitobi Ministop Mae",
+"砂子":"Sunago",
+"砂川公園":"Sunagawakōen",
+"砦山":"Torideyama",
+"碧南中央駅":"Hekinan-Chūō Eki(Hekinan-Chūō Station)",
+"碧南工科高校":"Hekinan Kōka Kōkō",
+"碧南市民病院":"Hekinan Shimin Byoin",
+"碧南駅":"Hekinan Eki(Hekinan Station)",
+"碧南鷲塚":"Hekinan Washizuka",
+"神戸":"Godo",
+"神明":"Shinmei",
+"神明下":"Shinmei Shita",
+"神明町":"Shimmei-Cho",
+"神明町３丁目":"Shimmeicho Sanchome",
+"神明町４丁目":"Shinmeicho Yonchome",
+"神明社":"Shinmeisha",
+"神有町":"Kamiari-machi",
+"神東":"Jintou",
+"神池台":"Kamiikedai",
+"神池町":"Kamiikecho",
+"神田":"Kada",
+"神領町東":"Jinryo-Cho Higashi",
+"神領駅":"Jinryo Eki (Station)",
+"福北小北":"Fukuhoku-sho Kita",
+"福厳寺前":"Fukugonji Mae",
+"福友病院":"Fukuyu Byoin",
+"福地":"Fukuchi",
+"福地中北":"Fukuchi-chu Kita",
+"福地駅南":"Fukuchi Eki Minami(Fukuchi Station South)",
+"福岡郵便局前":"Fukuoka Yubinkyoku-mae",
+"福成":"Fukunari",
+"福桶":"Fukuoke",
+"福桶下":"Fukuoke-shita",
+"福清水町":"Fukushimizu-machi",
+"福田":"Fukuta",
+"福田児童館":"Fukuta jidoukan",
+"福祉の家":"Fukushi no Ie",
+"福祉の里":"Fukushi No Sato",
+"福祉の里八ツ田":"Fukushinosato Yatsuda",
+"福祉センター":"Fukushi Center",
+"福祉体育館":"Fukushi Taiikukan",
+"福祉体育館南":"Fukushitaiikukan Minami",
+"福蔵寺前":"Fukuzoji Mae",
+"福谷":"Ukigai",
+"福谷区民会館":"Ukigai public hall",
+"福谷団地口":"Ukigaidanchiguchi",
+"福釜町内会":"Fukama Chonaikai",
+"秋田二丁目":"Akita Nichome",
+"秋田病院":"Akita Byoin(Akita Hospital)",
+"秋竹大島":"≈ Akitake Oshima",
+"秋竹宮西":"≈ Akitake Miyanishi",
+"秋葉":"Akiba",
+"秋葉住宅西":"Akiba Jutaku nishi",
+"秋葉公園":"Akiba Koen",
+"秋葉橋東":"Akiha-bashi Higashi",
+"秋葉神社前":"Akibajinjamae",
+"称名寺":"Shōmyōji",
+"稲口町":"Inaguchi-Cho",
+"稲場南":"Inaba Minami",
+"稲場町３丁目":"Inabacho Sanchome",
+"稲武":"Inabu",
+"稲武支所北":"Inabu Shisho Kita",
+"稲武郵便局前":"Inabu Yubinkyoku Mae",
+"稲生会館前":"Inoukaikanmae",
+"稲荷前":"Inari mae",
+"稲葉町":"Inaba-cho",
+"稲葉町南":"Inaba-cho Minami",
+"穴田":"Anada",
+"空港事務所前":"Kuko jimusho mae",
+"空港南":"Kukou Minami",
+"空港警察署":"Kuko keisatsusho",
+"窯東山":"Kamahigashiyama",
+"窯業センター前":"Yogyo center",
+"窯町":"Kamamachi",
+"立石池":"Tateishiike",
+"立花":"Rikka",
+"竜岡":"Tatsuoka",
+"竹の山中":"Takenoyama Naka",
+"竹の山五丁目":"Takenoyama Gochome",
+"竹の山南":"Takenoyama Minami",
+"竹の山東":"Takenoyama Higashi",
+"竹の山西":"Takenoyama Nishi",
+"竹島":"Takejima",
+"竹田三丁目":"Takeda Sanchome",
+"竹谷公民館":"Takenoya Kominkan",
+"竹谷神社前":"Takenoya Jinja Mae",
+"笠井島":"Kasaijima",
+"笠寺山":"Kasaderayama",
+"第一上野ケ丘":"Daiichi-Uenogaoka",
+"第一公園前":"Daiichi Koen Mae",
+"第三区民会館前":"Daisan Kuminkaikan Mae",
+"笹平口":"Sasadaira Guchi",
+"笹戸":"Sasado",
+"笹戸橋":"Sasadobashi",
+"笹曽根":"Sasazone",
+"等光寺前":"Tokoji Mae",
+"箕ノ手中央":"Minote Chuo",
+"箕ノ手北":"Minote Kita",
+"箕ノ手東":"Minote Higashi",
+"箕ノ手西":"Minote Nishi",
+"箕輪町内会":"Minowa Chonaikai",
+"築地市民館":"Tsuiji Shiminkan",
+"築羽会館":"Tsukuba Kaikan",
+"篠原一色":"Sasabaraisshiki",
+"篠原郷":"Sasabarago",
+"篠原駅":"Sasabara Station",
+"篠原黒坪":"Sasabarakurotsubo",
+"篠岡中学校前":"Shinoka Chugakko Mae",
+"篠島港":"Shinojima port",
+"篠木":"Shinogi",
+"篠田交差点南":"≈ Shinoda Intersection South",
+"篠田北長無":"≈ Shinoda Kitanagaosa",
+"篠田居島":"≈ Shinoda Ijima",
+"篠田山吹":"≈ Shinoda Yamabuki",
+"篠田稲荷":"≈ Shinoda Inari",
+"篠田長直し":"≈ Shinoda Naganaoshi",
+"篠目三丁目":"Sasame sanchome",
+"篠目公園":"Sasame Koen",
+"篠目町大西":"Sasamecho Onishi",
+"篭田町":"Kagota-machi",
+"簗平":"Yanadaira",
+"米津ふれあいセンター東":"Yonezu Fureai Center Higashi",
+"米津小南":"Yonezu-sho Minami",
+"米津駅":"Yonezu Eki(Yonezu Station)",
+"米野木":"Komenoki",
+"米野木台二丁目":"Komenokidai Nichome",
+"米野木東仲":"Komenoki Higashinaka",
+"米野木西":"Komenoki Nishi",
+"米野木郵便局":"Komenoki Yubinkyoku",
+"米野木駅":"Komenoki Eki(Komenoki Station)",
+"米野橋":"Komenobashi",
+"粟世":"Awayo",
+"粟代":"Awashiro",
+"精文館":"Seibunkan",
+"紅樹院":"Koujuin",
+"紫橋":"Murasakibashi",
+"細口公園西":"Hosoguchi park west",
+"細川":"Hosokawa",
+"細川広見":"Hosokawa-hiromi",
+"細田":"Hosoda",
+"細田口":"Hosoda Guchi",
+"組合前":"Kumiai mae",
+"経塚":"Kyozuka",
+"給食センター":"Kyuushoku Center",
+"綾渡SB待合所":"Ayado School Bus Machiaijo",
+"綾渡堀":"Ayadohori",
+"綾渡山びこSB待合所":"Ayadoyamabiko School Bus Machiaijo",
+"総合体育館":"Sōgōtaiikukan",
+"総合体育館・西尾東高前":"Sogo Taiikukan/Nishio Higashi Ko-mae",
+"総合体育館前":"Sogo Taiikukan-Mae",
+"総合健康センター":"Sogo Kenko Center(General Health Center)",
+"総合支所前":"Sogo Shisho Mae",
+"総合物流中央":"Sogo butsuryu-chuo",
+"総合物流北":"Sogo butsuryu-kita",
+"総合物流南":"Sogo butsuryu-minami",
+"総合福祉センター":"Sogo Fukushi Center",
+"総合福祉センターもえの丘":"Sogo Fukushi Center Moeno Oka",
+"総合福祉センター前":"Sogo Fukushi Center-Mae",
+"総合運動公園":"sogo undo koen(General sports park)",
+"総合運動公園西":"Sogo Undo Koen Nishi(Municipal Sports Park West)",
+"緑丘公園":"Midorigaoka park",
+"緑丘小学校":"Midorigaokashōgakkō",
+"緑化センター":"Ryokka Center",
+"緑区区民館":"Midorikukuminkan",
+"緑台":"Midoridai",
+"緑町":"Midori-machi",
+"緑町緑ヶ丘":"Midori-cho Midorigaoka",
+"緑陽台":"Ryokuyodai",
+"緑陽小学校東":"Ryokuyo Elem. Sch. E.",
+"緑１丁目":"Midoriichi-chome",
+"緒川コミュニティセンター":"Ogawa Community Center",
+"緒川小学校南":"Ogawa Shogakko Minami",
+"緒川新田":"Ogawashinden",
+"緒川新田駐在所":"Ogawashinden Chuzaisho",
+"緒川相生":"Ogawaaioi",
+"緒川駅前":"Ogawa Station",
+"緒川駅東口":"Ogawa Station Higashiguchi",
+"繁田":"Shigeta",
+"美和中学校前":"≈ Miwa Junior High School",
+"美和児童館前":"≈ Miwa Children's Center",
+"美和文化会館":"≈ Miwa Cultural Hall",
+"美和総合福祉センターすみれの里":"≈ Miwa Welfare Center Sumire no Sato",
+"美園":"Misono",
+"美園公園":"Misono Koen",
+"美園郵便局":"Misono Yubinkyoku",
+"美濃町":"Mino-Cho",
+"美舟前":"Mifune mae",
+"美里１丁目":"Misato-Icchome",
+"羽塚":"Hatsuka",
+"羽塚口":"Hatsukaguchi",
+"羽塚西":"Hatsuka Nishi",
+"羽根町":"Hane-machi",
+"老人ホーム":"Roujinhomu",
+"老人ホーム前":"Rojin Home-mae",
+"老人福祉センター南":"Roujinfukushisentaminami",
+"老健フジオカ前":"Roken Fujioka Mae",
+"老平":"Oidaira",
+"聚楽園駅前":"Shurakuen Station",
+"自然観察の森":"Shizenkansatsunomori",
+"舘中":"Yakata Naka",
+"舘保育園":"Yakata Hoikuen",
+"舘区いこいの家":"Yakataku Ikoinoie",
+"舘南":"Yakata Minami",
+"舘小学校西":"Yakata Shogakko-Nishi",
+"舞木":"Maigi",
+"舞木伊保路":"Maigiiboji",
+"舞木源内":"Maigigennai",
+"航空館boon":"Kokukan Boon",
+"色金山北":"Irokaneyama Kita",
+"芋川公園":"Imokawa Koen",
+"芦廻間":"Yoshihazama",
+"芦池橋":"Ashiike Bashi",
+"芦間":"Ashima",
+"花ひろば・総合体育館前":"Hana hiroba General gymnasium mae",
+"花ノ木保育園東":"Hananoki-hoikuen Higashi",
+"花乃丸":"Hananomaru",
+"花山学校下":"Hanayamagakko Shita",
+"花沢ヲチ合":"Hanasawaochiai",
+"花蔵寺":"Kezoji",
+"花長堀上":"≈ Hanacho Horiage",
+"花長町":"Hanaosa-Cho",
+"芳友寺":"Hoyuji",
+"芳友町公民館":"Hoyucho Kominkan",
+"芸大通駅":"Geidaidori Eki",
+"芸文ホール":"Geibun Hall",
+"苅屋":"Kariya",
+"苅屋橋交差点北":"≈ Kariya Bridge Intersection North",
+"若宮":"Wakamiya",
+"若宮八幡社前":"Wakamiya-hachimansha Mae",
+"若宮町５丁目":"Wakamiyacho-Gochome",
+"若宮神社":"Wakamiyajinja",
+"若松町":"Wakamatsu Cho",
+"若林駅西":"Wakabayashi Station Nishi",
+"若王子":"Nakoji",
+"若草町":"Wakakusacho",
+"茶原下":"Chaharage",
+"茶臼山口":"Chausuyama Guchi",
+"茶茶前":"Chachamae",
+"茶野":"Chano",
+"草掛集会所":"Kusakake Shukaijo",
+"荒井":"Arai",
+"荒井町１丁目":"Araicho Itchome",
+"荒子保育園":"Arako Hoikuen",
+"荒子団地":"Arako Danchi",
+"荒子町":"Arako-machi",
+"荒尾":"Arao",
+"荒尾住宅":"Araojyutaku",
+"荒尾住宅東":"Araojutaku E.",
+"荒尾口":"Arao Guchi",
+"荒居町":"Arai-machi",
+"荒曽根住宅":"Arasone Jutaku",
+"荒池":"Araike",
+"荒磯":"Ariso",
+"莇生住宅":"Azabujutaku",
+"莇生公民館":"Azabu public hall",
+"莇生川岸当":"Azabukashiate",
+"莇生新田":"Azabushinden",
+"菅沼":"Suganuma",
+"菅生口":"Suga Guchi",
+"菖蒲池":"Shobuike",
+"菩提寺前":"Bodaijimae",
+"菱池":"Hishiike",
+"萩山公民館":"Hagiyamakouminkan",
+"萩山台北":"Hagiyamadaikita",
+"萩島集会場":"Hagishima Shukaijo",
+"萩殿町":"Hagidonochou",
+"萩野小学校":"Hagino Shogakko",
+"落":"Ochi",
+"落合":"Ochiai",
+"落合公園":"Ochiai Koen",
+"落田":"Ochida",
+"葛公民館":"Tsuzura Kominkan",
+"葛沢公民館":"Tsuzurasawa Kominkan",
+"葛沢大橋":"Tsuzurasawa Ohashi",
+"蒲信大塚支店":"Gamashinootsukashiten",
+"蒲信形原支店前":"Gamashinkataharashitenmae",
+"蒲生池遊園":"Shobuike Yuen",
+"蒲郡クリニック前":"Gamagoorikurinikkumae",
+"蒲郡園芸ガーデン前":"Gamagooriengeigadenmae",
+"蒲郡東部病院":"Gamagooritoububyouin",
+"蒲郡東高校入口":"Gamagoorihigashikoukouiriguchi",
+"蒲郡駅":"Gamagori Station",
+"蔵伝":"Zouden",
+"蔵前":"Kuramae",
+"蔵屋敷":"Kurayashiki",
+"蔵平":"Kuradaira",
+"薬局前":"Yakkyoku Mae",
+"薬師寺公民館":"Yakushiji Kominkan",
+"藤が丘":"Fujigaoka",
+"藤ノ木橋":"Fujinoki-bashi",
+"藤井東":"Fujii higashi",
+"藤井西":"Fujii nishi",
+"藤井達吉現代美術館":"Fujii Tatsukichi Gendai Bijutsukan",
+"藤塚":"Fujizuka",
+"藤塚六丁目":"Fujizuka Rokuchome",
+"藤塚南":"Fujizuka Minami",
+"藤山台":"Fujiyamadai",
+"藤山台南":"Fujiyamadai Minami",
+"藤山台東":"Fujiyamadai Higashi",
+"藤岡ふれあいの館":"Fujioka Fureainoyakata",
+"藤岡中学校前":"Fujioka Chugakko Mae",
+"藤岡支所":"Fujioka Shisho",
+"藤島":"Fujishima",
+"藤島小万場":"Fujishimakomanba",
+"藤枝":"Fujieda",
+"藤枝北":"Fujieda Kita",
+"藤江":"Fujie",
+"藤江北":"Fujie Kita",
+"藤江南":"Fujie Minami",
+"藤江老人憩の家":"Fujie Rojin Ikoinoie",
+"藤江西":"Fujie Nishi",
+"藤沢":"Fujisawa",
+"藤沢町":"Fujisawacho",
+"藤沢町上":"Fujisawacho Kami",
+"藤田医大岡崎医療センター":"Fujita Health University Okazaki Medical Center",
+"藤田医大岡崎医療センター前":"Fujita Health University Okazaki Medical Center-mae",
+"藤田医科大学病院":"Fujita Health University",
+"蜂須賀ちびっ子広場":"≈ Hachisuka Children's Plaza",
+"蜂須賀公民館":"≈ Hachisuka Community Center",
+"蟹原":"Kanihara",
+"蟹原公園":"Kanihara Koen",
+"蟹原南":"Kanihara Minami",
+"蟹川橋":"Kanikawabashi",
+"行戸":"Gyodo",
+"行用":"Gyoyo",
+"西ノ根集会所":"Nishinone Shukaijo",
+"西ノ池":"Nishinoike",
+"西ノ洞":"Nishinohora",
+"西一色":"Nishiishiki",
+"西丘文化センター":"Nishiokabunka Center",
+"西丘町":"Nishiokacho",
+"西中学校":"Nishi Chugakko",
+"西中山":"Nishinakayama",
+"西中町":"Nishinakacho",
+"西中苑":"Nishinakaen",
+"西中金":"Nishinakagane",
+"西中須":"Nishi Nakazu",
+"西之宮":"Nishinomiya",
+"西今宿平割三":"≈ Nishiimajuku Hirawari 3",
+"西保見小学校前":"Nishihomi Shogakko Mae",
+"西側":"Nishigawa",
+"西区　神明神社北":"Nishikushinmeijinjakita",
+"西原橋":"Nishiharabashi",
+"西善道":"Nishizemmichi",
+"西塩浜":"Nishishiohama",
+"西境住宅東":"Nishizakai Jutaku Higashi",
+"西境市民館":"Nishizakai Shiminkan",
+"西境町前山":"Nishizakaicho Maeyama",
+"西大道町":"Nishidaido-cho",
+"西小共生ステーション":"Nishisho Kyosei Station",
+"西小学校":"Nishi Shogakko",
+"西小学校東":"Nishi Shogakko Higashi",
+"西尾":"Nishio",
+"西尾口駅":"Nishioguchi Eki(Nishioguchi Station)",
+"西尾市役所前":"Nishio Shiyakusho-mae",
+"西尾市民病院":"Nishio Shimin Byoin",
+"西尾本町":"Nishio Honmachi",
+"西尾郵便局前":"Nishio Yubinkyoku-mae",
+"西尾駅":"Nishio-Station",
+"西山住宅前":"Nishiyama Jyutaku-Mae",
+"西山保育園北":"Nishiyama Hoikuen Kita(Nishiyama Nursery School North)",
+"西山公園":"Nishiyama Koen",
+"西山口":"Nishiyama-Guchi",
+"西山町":"Nishiyama-Cho",
+"西山町北":"Nishiyamachoukita",
+"西山町南":"Nishiyamachouminami",
+"西山町１丁目":"Nishiyamachouicchoume",
+"西岡二本木":"Nishiokanihongi",
+"西岡保ヶ山":"Nishiokahogayama",
+"西岡区民会館":"Nishioka Kumin Kaikan",
+"西島":"Nishijima",
+"西巽が丘北":"Nishitatsumigaokakita",
+"西巽が丘南":"Nishitatsumigaokaminami",
+"西市野々":"Nishiichinono",
+"西市野々生活改善センター":"Nishiichinono Seikatsukaizen Center",
+"西広瀬":"Nishihirose",
+"西広瀬町登り":"Nishihirosechonobori",
+"西成岩":"Nishi-Narawa",
+"西新田":"Nishishinden",
+"西春駅東口":"Nishiharu Eki Higashiguchi(Nishiharu Station)",
+"西春駅西口":"Nishiharu Eki Nishiguchi(Nishiharu Station)",
+"西本地":"Nishihonji",
+"西本地橋バロー前":"Nishihonjibashi Valor Mae",
+"西本町":"Nishi Hommachi",
+"西板山":"Nishi-Itayama",
+"西樫尾板橋":"Nishigashio Itabashi",
+"西樫尾集会所":"Nishigashio Shukaijo",
+"西浅井":"Nishiazai",
+"西浅井南":"Nishiazai Minami",
+"西浜田":"Nishihamada",
+"西浦":"Nishiura",
+"西浦公民館":"Nishiurakouminkan",
+"西浦南小学校前":"Nishiuraminamishougakkoumae",
+"西知多総合病院":"Nishichita General Hospital",
+"西端小学校":"Nishibata Shōgakkō",
+"西竹ノ輪":"Nishi-takenowa",
+"西米泉町":"Nishikomeizumichou",
+"西脇町":"Nishiwakichou",
+"西荒田":"Nishiarata",
+"西蔵所":"Nishikurasho",
+"西豊場":"Nishi Toyoba",
+"西迫児童遊園地前":"Nishihasama Jidoyuenchi Mae",
+"西迫町鳥井松":"Nishihasamacho Toriimatsu",
+"西部ふれあいセンター":"Seibu Fureai Center",
+"西部中学校":"Seibu Chugakko",
+"西部保育園":"Seibu Hoikuen",
+"西部公民館":"Seibukouminkan",
+"西部北地域包括支援センター":"Seibukita Chiiki Hokatsu Shien Center",
+"西部浄化センター":"Seibu Joka Center(Seibu Sewage Wastewater Treatment Center)",
+"西部福祉センター":"Seibu Fukushi Center",
+"西部福祉会館":"Seibu Fukushi Kaikan",
+"西野町ふれあいセンター":"Nishinomachi Fureai Center",
+"西高山町":"Nishi Takayama-Cho",
+"見出":"Midashi",
+"見出原":"Midashihara",
+"見晴らしの丘":"Miharashinoka",
+"設楽町役場":"Shitaracho Yakuba",
+"設楽警察署前":"Shitara Keisatsusho Mae",
+"診療所前":"Shinryojo Mae",
+"諏訪東":"Suwahigashi",
+"谷田公園":"Yata Koen",
+"豊山中学校":"Toyoyama Chugakko",
+"豊山幸田":"Toyoyama Koda",
+"豊山町商工会":"Toyoyamacho Shokokai",
+"豊山町役場":"Toyoyamacho Yakuba(Toyoyama Town Office)",
+"豊山町社会教育センター":"Toyoyamacho Shakaikyoiku Center",
+"豊山町青山高添":"Toyoyamacho Aoyama Takazoe",
+"豊岡":"Toyoka",
+"豊川信用金庫東栄支店前":"Toyokawa Shinyokinko Toei Shiten Mae",
+"豊明小学校":"Toyoake Shogakko",
+"豊明市役所":"Toyoake Shiyakusho",
+"豊明苑前":"Toyoake En-Mae",
+"豊明郵便局":"Toyoake Yubinkyoku",
+"豊明駅":"Toyoake Station",
+"豊根中村":"Toyone Nakamura",
+"豊根宇連":"Toyone Ure",
+"豊根小学校前":"Toyone Shogakko Mae",
+"豊根市原":"Toyone Ichihara",
+"豊根村役場前":"Toyonemura Yakuba Mae",
+"豊根村診療所前":"Toyonemura Shinryojo Mae",
+"豊浜":"Toyohama",
+"豊浜南":"Toyohama minami",
+"豊浜港・魚ひろば":"Toyohama kou(Toyohama Port) Sakana hiroba",
+"豊田スタジアム東":"Toyota Stadium Higashi",
+"豊田北郵便局南":"Toyotakita Yuubinkyoku Minami",
+"豊田厚生病院":"Toyota Kosei Byoin(Toyota Kosei Hospital)",
+"豊田市":"Toyotashi",
+"豊田市役所旭支所":"Toyota Shiyakusho Asahi Shisho",
+"豊田市福祉センター":"Toyotashi Fukushi Center",
+"豊田市足助支所":"Toyotashi Asuke Shisho",
+"豊田市駅東":"Toyotashi Station Higashi",
+"豊田本町":"Toyotahommachi",
+"豊田高校南":"Toyota Koko Minami",
+"豊邦":"Toyokuni",
+"豊邦交流センター前":"Toyokuni Koryu Center Mae",
+"豊邦口":"Toyokuni Guchi",
+"貝吹":"Kaifuku",
+"貝津田":"Kaitsuda",
+"貝立":"Kaidate",
+"貞照院":"Teishōin",
+"貨物事務所棟前":"Kamotsu jimushoto mae",
+"貨物事務所棟東":"Kamotsu jimushoto higashi",
+"貨物北":"Kamotsu kita",
+"貨物地区北通り":"Kamotsu chiku kitadori",
+"貴船":"Kifune",
+"賀茂報典組合":"Kamohotenkumiai",
+"赤坂":"Akasaka",
+"赤日子神社":"Akahikojinja",
+"赤松":"Akamatsu",
+"赤松北":"Akamatsu kita",
+"赤松向":"Akamatsu Mukai",
+"赤池南":"Akaike Minami",
+"赤池南一丁目":"Akaikeminami Icchome",
+"赤池小学校":"Akaike Shogakko",
+"赤池西":"Akaike Nishi",
+"赤池駅":"Akaike Eki(Akaike Station)",
+"赤池駅北":"Akaike Eki Kita(Akaike Station North)",
+"赤池駅南":"Akaike Eki Minami",
+"赤羽根口":"Akabaneguchi",
+"足助":"Asuke",
+"足助商工会":"Asuke Shokokai",
+"足助大橋":"Asukeohashi",
+"足助学校下":"Asuke Gakko-shita",
+"足助田町":"Asuketamachi",
+"足助病院":"Asuke Byoin(Asuke Hospital)",
+"足助追分":"Asukeoiwake",
+"足助郵便局":"Asuke Yubinkyoku",
+"足助高校前":"Asuke Koko Mae",
+"踏分町":"Fumiwake-machi",
+"農協上":"Noukyo Kami",
+"農協前":"Noukyomae",
+"農協北部センター":"Noukyouhokubusenta",
+"農林高校前":"Norin Kokomae",
+"近岡":"Chikaoka",
+"近岡上":"Chikaoka Kami",
+"迫":"Hasama",
+"迫公民館":"Hasamakouminkan",
+"追分":"Oiwake",
+"追進町":"Tsuishin-Cho",
+"逢妻園":"Aizumaen",
+"逢妻新橋":"Aizumashinhashi",
+"逢妻町":"Aizumacho",
+"逢妻町公民館":"Aizumacho Kominkan",
+"逢妻駅南口":"Aizuma Station Minamiguchi",
+"連谷公民館":"Rendani Kominkan",
+"連谷口":"Rendaniguchi",
+"運動公園":"Undo Koen",
+"遍照院":"Henjoin",
+"道の駅にしお岡ノ山":"Michi-no-eki Nishio Okanoyama",
+"道の駅マチテラス日進":"Michinoeki Machi-terrace Nisshin",
+"道の駅マチテラス日進前":"Michinoeki Machi-terrace Nisshin Mae",
+"道光寺":"Dokoji",
+"道場山町":"Dōjōyama-machi",
+"道風記念館":"Tofu Kinenkan",
+"遠島七反田":"≈ Toshima Shichitanda",
+"遠島鳥居先":"≈ Toshima Toriisaki",
+"遠新切":"Tojinkiri",
+"郡界橋":"Gunkaibashi",
+"郵便局西":"Yubin-kyoku Nishi",
+"郷ヶ平":"Gogahira",
+"郷前":"Gomae",
+"里中":"Satonaka",
+"里山緑地":"Satoyamaryokuchi",
+"里町内会":"Sato Chonaikai",
+"重原歩道橋":"Shigehara Hodokyo",
+"重原田公園":"Shigeharada Koen",
+"野中公園":"Nonaka Koen",
+"野入":"Noiri",
+"野口":"Noguchi",
+"野寺本證寺前":"Nodera Honshojimae",
+"野川":"Nogawa",
+"野方公民館":"Nokata Kominkan",
+"野林集会所":"Nobayashi Shukaijo",
+"野池":"Noike",
+"野田久保":"Nodakubo",
+"野田公園":"Noda Koen",
+"野田城駅東":"Nodajo-Eki-Higashi(Nodajoekihigashi-Station)",
+"野田新町駅北口":"Nodashimmachi Station Kitaguchi",
+"野田町":"Noda-machi",
+"野田町中山":"Nodacho Nakayama",
+"野田町場割":"Nodacho Bawari",
+"野田町新上納":"Nodacho Shinjono",
+"野見小学校前":"Nomi Shogakko Mae",
+"金山町":"Kanayama-machi",
+"金岩上屋敷":"≈ Kanaiwa Kamiyashiki",
+"金平":"Kanehira",
+"金毘羅神社前":"Konpirajinjamae",
+"金紫":"Kinshi",
+"金蔵連":"Gonzoren",
+"金越":"Kingoshi",
+"針曽根":"Harizone",
+"鈴木歯科":"Suzuki Shika",
+"銀座本町":"Ginza Hommachi",
+"銀座４丁目":"Ginza Yonchome",
+"銭亀":"Zenigame",
+"鍜治ケ一色東一丁目":"Kajigaishiki Higashi It Chome",
+"鍜治ケ一色西一丁目":"Kajigaishiki Nishi It Chome",
+"鎌ケ寿":"Kamagasu",
+"鎌吉良根":"Kamakirane",
+"鎌谷":"Kamaya",
+"鏡集会所":"Kagami Shukaijo",
+"長久手中学校":"Nagakute Chugakko",
+"長久手住宅":"Nagakute Jutaku",
+"長久手古戦場駅":"Nagakute Kosenjo Eki(Nagakute Kosenjo Station)",
+"長久手郵便局南":"Nagakute Yubinkyoku Minami",
+"長口":"Nagaguchi",
+"長坂町西":"Nagasaka-cho Nishi",
+"長城":"Nagashiro",
+"長寿医療研究センター":"National Center for Geriatrics and Gerontology",
+"長尾墓地":"Nagaobochi",
+"長峰":"Nagamine",
+"長曽橋":"Nagasobashi",
+"長根町":"Naganecho",
+"長桜・八佐":"Nagasakura-Hachiza",
+"長楽":"Nagara",
+"長楽寺":"Choraku-ji",
+"長池公園前":"Nagaike Koen-mae",
+"長池北":"Nagaike Kita",
+"長沢":"Nagasawa",
+"長生":"Chohai",
+"長篠城址前":"Nagashino Joshi Mae",
+"長草":"Nagakusa",
+"長草八幡社":"Nagakusa hachimansha",
+"長谷":"Hase",
+"門原":"Monbara",
+"門木":"Mongi",
+"閑羅瀬松根":"Shizurasematsune",
+"閑羅瀬（恵那市）":"Shizurase（Ena City）",
+"閑羅瀬（豊田市）":"Shizurase（Toyota City）",
+"間ヶ島":"Aidagashima",
+"間浜橋":"Mahamabashi",
+"間野":"Mano",
+"間黒":"Makuro",
+"関田町":"Sekita-Cho",
+"阿寺":"Atera",
+"阿寺公民館前":"Atera Kominkam Mae",
+"阿知和池":"Achiwaike",
+"阿野":"Ano",
+"阿野町２丁目":"Anochounichoume",
+"陣中町":"Jinnakacho",
+"陣中町１丁目":"Jinnakacho-Icchome",
+"陶生病院":"Touseibyouin",
+"陶磁器会館":"Toujikikaikan",
+"陶芸の館":"Togeinoyakata",
+"陽だまりハウス":"Hidamari House",
+"隅田":"Sumida",
+"障害者福祉センター":"Shogaisha Fukushi Center",
+"雁が音中学校":"Karigane Chugakko",
+"雨池町":"Amaike-machi",
+"電車通り銭堤":"Densha-dori Zenizutsumi",
+"青塚古墳前":"Aotsuka Kofun Mae",
+"青塚古墳西":"Aotsuka Kofun Nishi",
+"青少年児童センター":"Seisyonen Jido Center",
+"青山":"Aoyama",
+"青山東栄":"Aoyama Toei",
+"青山江川":"Aoyama Egawa",
+"青山製作所前":"Aoyama Seisakusho Mae",
+"青山駅":"Aoyamaeki",
+"青山駅前":"Aoyama Station",
+"青山高添":"Aoyama Takazoe",
+"青木町１丁目":"Aokicho-Icchome",
+"青池":"Aoike",
+"青海公民館":"Seikaikouminkan",
+"須渕":"Subuchi",
+"風天洞":"Futendo",
+"飛香台中央":"Asukadaichuuou",
+"飛香台西":"Asukadainishi",
+"飛香台７丁目":"Asukadai7choume",
+"飯野":"Iino",
+"飯野公民館":"Iino Kominkan",
+"養下公園":"Yoge Koen",
+"養父町三丁目":"Yabu-machi 3",
+"香久山":"Kaguyama",
+"香久山中":"Kaguyama Naka",
+"香久山東":"Kaguyama Higashi",
+"香九礼":"Kakure",
+"香九礼橋":"Kakurebashi",
+"香嵐渓":"Korankei",
+"香桶":"Kooke",
+"駐在所前":"Chuzaisho mae",
+"駒ヶ原口":"Komagahara Guchi",
+"駒場":"Komamba",
+"駒場こども園":"Komaba Kodomoen",
+"駒場北":"Komamba-kita",
+"駒場北口":"Komaba Kitaguchi",
+"駒場東口":"Komaba Higashiguchi",
+"駒場極楽寺":"Komabagokurakuji",
+"駒場郵便局":"Komaba Yubinkyoku",
+"駒場金塚":"Komabakanezuka",
+"駒新中通":"Komashinnakadori",
+"駒新坂上":"Komashinsakaue",
+"駒新金山":"Komashinkanayama",
+"高ノ山辻":"Takanoyamatsuji",
+"高上１丁目":"Takagami-Icchome",
+"高丘新町上平地":"Takaokashimmachiuepirachi",
+"高丘新町春日":"Takaokashimmachikasuga",
+"高倉町２丁目":"Takakuracho Nichome",
+"高倉町６丁目":"Takakuracho Rokuchome",
+"高山":"Takayama",
+"高岡コミセン":"Takaoka Komisen",
+"高岡中学校前":"Takaoka Chugakko Mae",
+"高岡公園":"Takaoka Koen",
+"高岡本町中":"Takaokahommachinaka",
+"高岡本町会館":"Takaokahommachi Kaikan",
+"高岡本町秋葉":"Takaokahommachiakiba",
+"高岡町池端":"Takaokachoikebata",
+"高岡町竹後":"Takaokachochikugo",
+"高月寺前":"Kogetsuji Mae",
+"高松池":"Takamatsu Ike",
+"高根中央公園前":"Takane chuo koen mae",
+"高根口":"Takane Guchi",
+"高根台":"Takanedai",
+"高根台東":"Takanedai-higashi",
+"高棚":"Takatana",
+"高棚口":"Takatanaguchi",
+"高棚郵便局":"Takatana Yubinkyoku",
+"高森台":"Takamoridai",
+"高森台西":"Takamoridai Nishi",
+"高横須賀":"Takayokosuka",
+"高横須賀町五丁目":"Takayokosuka-machi 5",
+"高横須賀駅前":"Takayokosuka Station",
+"高橋支所前":"Takahashi Shisho Mae",
+"高河原":"Takagawara",
+"高浜":"Takahama",
+"高田寺出口":"Takadaji Deguchi",
+"高田寺東の川":"Takadaji Higashinokawa",
+"高田木":"Kotagi",
+"高能":"Kono",
+"高落":"Takaochi",
+"高落北":"Takaochi Kita",
+"高蔵寺ふれあいセンター北":"Kozoji Fureai Center Kita",
+"高蔵寺町１丁目":"Kozoji-Cho 1-Chome",
+"高蔵寺町２丁目":"Kozoji-Cho 2-Chome",
+"高蔵寺駅":"Kozoji Eki (Station)",
+"高蔵寺高校":"Kozoji Koko",
+"高里":"Takasato",
+"高須":"Takasu",
+"高須町艮":"Takasucho Gon",
+"鬼ヶ窪":"Onigakubo",
+"魚太郎前":"Uotaro mae",
+"鯰橋":"≈ Namazu Bridge",
+"鰻池":"Unagiike",
+"鳥ノ巣":"Torinosu",
+"鳥原橋":"Toriharabashi",
+"鳥原町中":"Toriharachounaka",
+"鳥原町東":"Toriharachouhigashi",
+"鳥原町西":"Toriharachounishi",
+"鳥居公園西":"Torii Koen Nishi",
+"鳥居松":"Toriimatsu",
+"鳥居松二丁目":"Toriimatsu 2-Chome",
+"鳥居松公園":"Toriimatsu Koen",
+"鳥飼場":"Torikaiba",
+"鳳来中部小学校":"Horaichubu Shogakko",
+"鳳来寺山山頂":"Horaijisan Sancho",
+"鳳来総合支所":"Horai Sogoshisyo",
+"鳴沢橋":"Narusawa-bashi",
+"鳶ヶ崎":"Tobigasaki",
+"鳶ヶ崎北":"Tobigasaki-kita",
+"鳶ヶ崎南":"Tobigasaki-minami",
+"鴨田橋":"Kamodabashi",
+"鴻島町":"Kōjima-machi",
+"鵜ケ池":"Ugaike",
+"鵜ケ池北":"Ugaike Kita",
+"鵜ヶ瀬":"Ugase",
+"鶚子辻":"Mishagotsuji",
+"鶴城ふれあいセンター":"Tsurushiro Fureai Center",
+"鶴城中西":"Tsurushiro-chu Nishi",
+"鶴城会館":"Tsurushiro Kaikan",
+"鶴城小南":"Tsurushiro-sho Minami",
+"鶴根":"Tsurune",
+"鶴見町":"Tsurumi-machi",
+"鷲塚住宅":"Washizuka Jūtaku",
+"鷲塚公民館":"Washizuka Kōminkan",
+"鷲塚町":"Washizuka-machi",
+"鷹ノ橋西":"Takanohashi Nishi",
+"鹿乗町":"Kanorichou",
+"鹿乗町東":"Kanorichouhigashi",
+"鹿乗町民会館":"Kanorichouminkaikan",
+"鹿田南蒲屋敷":"Shikata Minamigamayashiki",
+"麓":"Fumoto",
+"黄柳野橋":"Tsugeno-bashi",
+"黄金堤":"Koganezutsumi",
+"黒山":"Kuroyama",
+"黒川":"Kurokawa",
+"黒瀬":"Kurose",
+"黒田":"Kuroda",
+"黒笹公園":"Kurozasa park",
+"黒笹研究所":"Kurozasa laboratory",
+"黒笹駅":"Kurozasa Station",
+"黒笹駅北":"Kurozasa Station north",
+"龍田会館":"Yuudakaikan",
+"８区集会場入口":"Hachikushuukaijouiriguchi",
+"Ａコープ形原店":"Ekopukataharaten",
+"ＢＴＳ高浜":"BTS Takahama",
+"ＩＮＡＸライブミュージアム前":"Inax Live Museum",
+"ＪＡあいち豊田足助支店":"JA Aichitoyota Asuke Shiten",
+"ＪＡ二本木支店":"JA Nihongi shiten",
+"ＪＡ保見支店":"JA Homi Shiten",
+"ＪＡ前林支店":"JA Maebayashi Shiten",
+"ＪＡ大塚支店":"Jieieootsukashiten",
+"ＪＡ東浦支店":"JA Higahiura Shiten",
+"ＪＡ東部支店":"Jieietoubushiten",
+"ＪＡ産直センター刈谷中部":"JA sanchoku center kariyachubu",
+"ＪＡ知立東支店":"JA Chiryuhigashi Shiten",
+"ＪＡ藤岡支店前":"JA Fujioka Shiten Mae",
+"ＪＡ西春日井師勝支店":"JA Nishikasugai Shikatsu Shiten",
+"ＪＥＲＡ　ｐａｒｋ　ＨＥＫＩＮＡＮ":"JERA Park Hekinan",
+"ＪＲ安城駅":"JR Anjo Station"};
+const serviceLabels={"みよし市さんさんバス": "Miyoshi Sansan Bus", "あま市巡回バス": "Ama City Loop Bus", "あんくるバス": "Anjo Ankuru Bus", "あおい交通": "Aoi Kotsu", "知立市「ミニバス」（コミュニティバス）": "Chiryu Mini Bus", "知多バス": "Chita Bus", "知多市コミュニティバス「あいあいバス」": "Chita Aiai Bus", "蒲郡市コミュニティバス": "Gamagori Community Bus", "くるくるバス": "Hekinan Kurukuru Bus", "東浦町運行バス　う・ら・ら": "Higashiura Urara Bus", "刈谷市コミュニティバス「かりまる」": "Kariya Karimaru Bus", "かすがいシティバス": "Kasugai City Bus", "北名古屋市　市内循環バス「きたバス」": "Kitanagoya Kita Bus", "おでかけ北設（設楽町・東栄町・豊根村）": "Odekake Hokusetsu", "高速船": "Meitetsu High-Speed Ferry", "南知多町海っ子バス": "Minamichita Umikko Bus", "長久手市N-バス": "Nagakute N-Bus", "名鉄東部交通バス": "Meitetsu Tobu Bus", "六万石くるりんバス": "Nishio Rokumangoku Kururin Bus", "佐久島渡船": "Sakushima Ferry", "くるりんばす（日進市巡回バス）": "Nisshin Kururin Bus", "大口町コミュニティバス": "Oguchi Community Bus", "尾張旭市あさぴー号": "Owariasahi Asapy-go", "瀬戸市コミュニティバス": "Seto Community Bus", "新城市Ｓバス": "Shinshiro S-Bus", "武豊町コミュニティバス「ゆめころん」": "Taketoyo Yumekoron Bus", "東海市らんらんバス": "Tokai Ranran Bus", "コミュニティバスグルーン": "Tokoname Gruun", "豊明市ひまわりバス": "Toyoake Himawari Bus", "豊田市　地域バス": "Toyota Local Bus", "とよたおいでんバス": "Toyota Oiden Bus", "とよやまタウンバス": "Toyoyama Town Bus"};
+const publishers={"みよし市": "Miyoshi", "あま市": "Ama", "安城市": "Anjo", "あおい交通": "Aoi Kotsu", "知立市": "Chiryu", "知多乗合（知多バス）": "Chita Bus", "知多市": "Chita", "蒲郡市": "Gamagori", "碧南市": "Hekinan", "東浦町": "Higashiura", "刈谷市": "Kariya", "春日井市": "Kasugai", "北名古屋市": "Kitanagoya", "北設楽郡公共交通活性化協議会": "Kitashitara Public Transport Council", "名鉄海上観光船株式会社": "Meitetsu Kaijo Kankosen", "南知多町": "Minamichita", "長久手市": "Nagakute", "西尾市": "Nishio", "日進市": "Nisshin", "大口町": "Oguchi", "尾張旭市": "Owariasahi", "瀬戸市": "Seto", "新城市": "Shinshiro", "武豊町": "Taketoyo", "東海市": "Tokai", "常滑市": "Tokoname", "豊明市": "Toyoake", "豊田市": "Toyota", "豊山町": "Toyoyama"};
+
+const $ = id => document.getElementById(id);
+const paths = {
+ ask:'M4 4H20V17H10L4 21Z M8 9H16 M8 13H13',
+ results:'M4 20V13H8V20ZM10 20V4H14V20ZM16 20V9H20V20Z',
+ data:'M3 6C3 1 21 1 21 6S3 11 3 6V18C3 23 21 23 21 18V6M3 12C3 17 21 17 21 12',
+ layers:'M2 7L12 2L22 7L12 12ZM2 12L12 17L22 12M2 17L12 22L22 17',
+ pin:'M12 22Q4 14 4 10A8 8 0 1 1 20 10Q20 14 12 22ZM15 10A3 3 0 1 1 9 10A3 3 0 1 1 15 10',
+ route:'M6 7A2 2 0 1 0 6 3A2 2 0 1 0 6 7M8 5H16A3.5 3.5 0 0 1 16 12H8A3.5 3.5 0 0 0 8 19H16M18 21A2 2 0 1 0 18 17A2 2 0 1 0 18 21',
+ clock:'M21 12A9 9 0 1 0 3 12A9 9 0 1 0 21 12M12 7V12L16 14',
+ arrow:'M5 19L18 6M7 6H18V17', down:'M6 9L12 15L18 9', send:'M12 20V4M5 11L12 4L19 11',
+ home:'M20 12A8 8 0 1 0 4 12A8 8 0 1 0 20 12M12 2V6M12 18V22M2 12H6M18 12H22M12 11V13'
+};
+const icon = name => `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="${paths[name]}"/></svg>`;
+const esc = value => String(value ?? '—').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+let lang = navigator.language.startsWith('ja') ? 'ja' : 'en';
+const t = (ja,en) => lang === 'ja' ? ja : en;
+const number = (x,options) => Number.isFinite(x) ? new Intl.NumberFormat(lang,options).format(x) : '—';
+const pct = x => number(x,{style:'percent',maximumFractionDigits:1});
+const loading = () => t('読み込み中…','Loading…');
+const missing = () => `<p>${t('結果はまだありません','Results not available yet')}</p>`;
+function label(id,value) {
+ $(id).setAttribute('aria-label',value);
+ $(id).title = value;
+}
+async function api(path, options) {
+ let res;
+ try {
+  res = await fetch('/api/'+path,options);
+ } catch (e) {
+  if (e.name==='AbortError') throw e;
+  throw new Error(t('通信に失敗しました。接続を確認してください。','Check your connection and try again.')+' '+e.message);
+ }
+ const body = await res.json().catch(()=>null);
+ if (!res.ok || !body) throw Object.assign(new Error(body?.detail || 'HTTP '+res.status),{status:res.status});
+ return body;
+}
+
+const tabs = ['ask','results','data'];
+let active = 'ask';
+function selectTab(id,focus=false) {
+ active=id;
+ tabs.forEach(key=>{
+  const tab=$('tab-'+key);
+  tab.setAttribute('aria-selected',key===id);
+  tab.tabIndex=key===id?0:-1;
+  $(key).hidden=key!==id;
+ });
+ if(focus) $('tab-'+id).focus();
+ scrollChat();
+}
+const nav=document.querySelector('nav');
+for(const key of tabs) {
+ const tab=document.createElement('button');
+ tab.id='tab-'+key;
+ tab.setAttribute('role','tab');
+ tab.setAttribute('aria-controls',key);
+ $(key).setAttribute('aria-labelledby',tab.id);
+ tab.onclick=()=>selectTab(key);
+ nav.append(tab);
+}
+nav.onkeydown=e=>{
+ const i=tabs.indexOf(active);
+ const next={ArrowRight:(i+1)%3,ArrowLeft:(i+2)%3,Home:0,End:2}[e.key];
+ if(next!=null){e.preventDefault();selectTab(tabs[next],true)}
+};
+$('licenses').onclick=()=>selectTab('data',true);
+
+// Feed catalogue and map scope
+let feeds=null, selected='', total=null, stops=null, request, feedError='', stopError='', mapError=false;
+const findFeed=key=>feeds?.find(f=>f.feed_key===key);
+const englishName=(dict,key)=>Object.hasOwn(dict,key)?dict[key]:key;
+const bilingual=(dict,key)=>{
+ const en=englishName(dict,key);
+ return lang==='en' && en!==key ? en+' · '+key : key;
+};
+const stopName=name=>bilingual(stopLabels,name);
+const feedName=f=>f?.feed_name?bilingual(serviceLabels,f.feed_name):f?.organization_name||f?.feed_key;
+const normalize = value => (value||'').normalize('NFKD').toLowerCase()
+ .replace(/[\u0300-\u036f]/g,'').normalize('NFC')
+ .replace(/\b(?:station|sta|stn|eki)\b\.?/g,'station')
+ .replace(/[\s.·・′’'()≈-]/g,'').replace(/ou/g,'o').replace(/uu/g,'u');
+function stopKey(value){
+ return normalize(value).replace(/(?:station|eki)(?:mae)?/g,'駅').replace(/駅前/g,'駅');
+}
+// Resolve only unambiguous Latin names actually present in the loaded APIs.
+let aliases=new Map(),answerNames;
+function buildAliases(){
+ aliases.clear();
+ const names=new Set();
+ function add(ja,en){
+  if(!ja||!en||ja===en)return;
+  names.add(ja);
+  const key=stopKey(en);
+  if(key.length<4||en.startsWith('≈'))return;
+  if(aliases.has(key)&&aliases.get(key)!==ja)aliases.set(key,null);
+  else aliases.set(key,ja);
+ }
+ for(const row of stopIndex)add(row.stop_name,stopLabels[row.stop_name]);
+ for(const f of feeds||[])add(f.feed_name,serviceLabels[f.feed_name]);
+ answerNames=new RegExp([...names].filter(s=>s.length>1).sort((a,b)=>b.length-a.length)
+  .map(s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')||'(?!)','gu');
+}
+function resolveQuestion(question){
+ if(/[ぁ-鿿]/u.test(question))return question;
+ const words=[...question.matchAll(/[\p{Script=Latin}\d'’-]+/gu)];
+ const matches=new Set();
+ for(let i=0;i<words.length;i++){
+  for(let end=Math.min(words.length,i+7);end>i;end--){
+   const raw=question.slice(words[i].index,words[end-1].index+words[end-1][0].length);
+   const ja=aliases.get(stopKey(raw));
+   if(!ja||(!/station|sta\b|stn\b|bus|kotsu|ferry/i.test(raw)&&end===i+1))continue;
+   matches.add(raw+' = '+ja);
+   i=end-1;break;
+  }
+ }
+ return matches.size?question+t('\n停留所・路線名の候補：','\nPossible matching names in Japanese: ')+[...matches].join(', '):question;
+}
+function localizeAnswer(value){
+ if(lang!=='en'||!answerNames)return value;
+ return value.replace(answerNames,(ja,index)=>{
+  const en=serviceLabels[ja]||stopLabels[ja];
+  if(!en||value.slice(Math.max(0,index-en.length-4),index).toLowerCase().includes(en.toLowerCase()))return ja;
+  return en+' ('+ja+')';
+ });
+}
+
+const allLabel=()=>t('すべて表示','All services');
+function feedDetails(f) {
+ const version=f.versions?.find(v=>v.rid==='current') || f.versions?.[0];
+ const license=esc(f.feed_license);
+ const url=f.feed_license_url;
+ return `<div class="feed"><b>${esc(bilingual(publishers,f.organization_name))}</b> ${f.has_rt?'<span class="badge">GTFS-RT</span>':''}
+ <code>${esc(f.feed_key)}</code>
+ ${/^https?:\/\//i.test(url)?`<a target="_blank" rel="noopener" href="${esc(url)}">${license}</a>`:license}
+ ${version?` · <small>${esc(version.rid)} · ${esc(version.version)}</small>`:''}</div>`;
+}
+function menu(open) {
+ $('menu').hidden=!open;
+ $('toggle').setAttribute('aria-expanded',open);
+ if(open){$('search').value='';choices();$('search').focus()}
+}
+function choices() {
+ const q=normalize($('search').value);
+ const list=(feeds||[]).filter(f=>[f.feed_name,f.organization_name,f.feed_key,serviceLabels[f.feed_name],publishers[f.organization_name]].some(v=>normalize(v).includes(q)));
+ $('choices').innerHTML=[null,...list].map(f=>`<button class="choice" data-key="${esc(f?.feed_key??'')}" aria-pressed="${selected===(f?.feed_key??'')}">${f?esc(feedName(f)):allLabel()} ${f?.has_rt?'<span class="badge">RT</span>':''}</button>`).join('')+
+ (!list.length && q?`<p>${t('該当なし','No matching feeds')}</p>`:'');
+}
+let debounce;
+$('search').oninput=()=>{clearTimeout(debounce);debounce=setTimeout(choices,130)};
+$('toggle').onclick=()=>menu($('menu').hidden);
+document.addEventListener('click',e=>{if(!$('picker').contains(e.target))menu(false)});
+$('picker').onkeydown=e=>{if(e.key==='Escape'){menu(false);$('toggle').focus()}};
+$('picker').onfocusout=e=>{if(e.relatedTarget&&!$('picker').contains(e.relatedTarget))menu(false)};
+function choose(key) {
+ selected=key;
+ $('info').open=!matchMedia('(max-width:760px)').matches;
+ menu(false);
+ $('toggle').focus();
+ loadStops();
+}
+$('choices').onclick=e=>{
+ const button=e.target.closest('button');
+ if(button)choose(button.dataset.key);
+};
+function mapStatus() {
+ const f=findFeed(selected);
+ $('toggle').innerHTML=icon('layers')+`<span id="selection">${f?esc(feedName(f)):allLabel()}</span>`+icon('down');
+ $('info').hidden=!f;
+ $('info').innerHTML=f?`<summary>${t("フィード情報","Feed details")}</summary><b>${esc(feedName(f))}</b>${feedDetails(f)}<button class="link">${allLabel()}</button>`:'';
+ $('info').onclick=e=>{if(e.target.closest('button'))choose('')};
+ const count=stops?.features.length;
+ const suffix=count===10000?'+':'';
+ const n=selected?1:feeds?.length;
+ $('toggle').disabled=!feeds || (!selected && total===null && !stopError);
+ $('status').innerHTML=stopError?t('停留所データなし','Stops unavailable'):!stops?loading():
+ `<span><i></i>${t('読込済み','Ready')}</span><span><b>${number(count)}${suffix}</b> ${t('停留所','stops')}</span><span><b>${number(n)}</b> ${t('フィード',n===1?'feed':'feeds')}</span>`;
+ const warning=[mapError?t('地図を読み込めません。','Map resources unavailable.'):null,feedError,stopError].filter(Boolean);
+ $('warning').hidden=!warning.length;
+ $('warning').innerHTML=esc(warning.join(' '))+' <button class="link">'+t('再試行','Retry')+'</button>';
+}
+$('warning').onclick=e=>{if(e.target.closest('button'))location.reload()};
+
+let map,popup,observer;
+const empty={type:'FeatureCollection',features:[]};
+const center=[136.95,35.18];
+function padding(){
+ return {top:0,left:0,bottom:0,right:Math.max(0,$('map').clientWidth-$('surface').clientWidth)};
+}
+function resetView(){
+ if(!map)return;
+ if(selected && stops?.features.length){
+  const bounds=new maplibregl.LngLatBounds();
+  for(const f of stops.features)bounds.extend(f.geometry.coordinates);
+  map.fitBounds(bounds,{padding:Math.min(85,$('surface').clientHeight/5),maxZoom:15,duration:500});
+ } else map.easeTo({center,zoom:8.4,duration:450});
+}
+$('home').onclick=resetView;
+function mapLabels(){
+ const translations={
+  '.maplibregl-ctrl-zoom-in':t('拡大','Zoom in'),
+  '.maplibregl-ctrl-zoom-out':t('縮小','Zoom out'),
+  '.maplibregl-ctrl-compass':t('北を上に戻す','Reset bearing to north'),
+  '.maplibregl-popup-close-button':t('閉じる','Close popup'),
+  '.maplibregl-canvas':t('停留所地図','Stop map')
+ };
+ for(const [selector,value] of Object.entries(translations)){
+  $('map').querySelectorAll(selector).forEach(el=>{
+   el.setAttribute('aria-label',value);
+   if(el.tagName==='BUTTON')el.title=value;
+  });
+ }
+}
+let heatMode=false;
+function switchMapMode(showHeat){
+ heatMode=showHeat;
+ popup?.remove();
+ $('heat').setAttribute('aria-pressed',showHeat);
+ $('markers').setAttribute('aria-pressed',!showHeat);
+ $('scale').hidden=!showHeat;
+ if(!map?.getLayer('density'))return;
+ map.getCanvas().style.cursor='';
+ for(const layer of ['density','points','clusters']){
+  const visible=showHeat===(layer==='density');
+  map.setLayoutProperty(layer,'visibility',visible?'visible':'none');
+ }
+}
+$('markers').onclick=()=>switchMapMode(false);
+$('heat').onclick=()=>switchMapMode(true);
+function initMap(){
+ map=new maplibregl.Map({
+  container:'map',center,zoom:8.4,attributionControl:false,renderWorldCopies:false,
+  style:{version:8,sources:{osm:{type:'raster',tileSize:256,maxzoom:19,
+   tiles:['https://tile.openstreetmap.org/{z}/{x}/{y}.png']}},
+   layers:[{id:'osm',type:'raster',source:'osm',paint:{'raster-saturation':-.65,'raster-contrast':-.12,'raster-brightness-min':.13}}]}
+ });
+ map.setPadding(padding());
+ observer=new ResizeObserver(()=>{map.resize();map.setPadding(padding())});
+ observer.observe($('surface'));
+ map.addControl(new maplibregl.NavigationControl(),'bottom-left');
+ map.addControl(new maplibregl.AttributionControl({compact:false,customAttribution:'© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>'}));
+ mapLabels();
+ map.on('error',()=>{if(!mapError){mapError=true;mapStatus()}});
+ map.on('load',()=>{
+  // Each stop record contributes equally, regardless of the cluster zoom level.
+  map.addSource('rawStops',{type:'geojson',data:stops||empty,cluster:false});
+  map.addLayer({id:'density',type:'heatmap',source:'rawStops',paint:{
+   'heatmap-radius':['interpolate',['linear'],['zoom'],6,12,9,23,13,35,17,48],
+   'heatmap-intensity':['interpolate',['linear'],['zoom'],6,0.05,9,0.19,12,0.65,16,1.5],
+   'heatmap-opacity':0.83,
+   'heatmap-color':['interpolate',['linear'],['heatmap-density'],
+    0,'rgba(40,98,176,0)',0.08,'#2862b0',0.36,'#00a29b',0.68,'#ffdc68',1,'#d43e18']
+  }});
+  map.addSource('stops',{type:'geojson',data:stops||empty,cluster:true,clusterRadius:52,clusterMaxZoom:15});
+  // Draw numeric cluster badges locally so counts need no font tile service.
+  map.on('styleimagemissing',({id})=>{
+   if(!/^count-\d+$/.test(id)||map.hasImage(id))return;
+   const count=Number(id.slice(6));
+   const r=count>=500?25:count>=100?21:17;
+   const canvas=document.createElement('canvas');
+   const size=canvas.width=canvas.height=(r+6)*4;
+   const ctx=canvas.getContext('2d');
+   ctx.scale(2,2);
+   ctx.translate(r+6,r+6);
+   const color=count>=500?'#0b2945':count>=100?'#076862':'#0b8076';
+   for(const [radius,fill] of [[r+6,color+'40'],[r+1.5,'white'],[r,color]]){
+    ctx.beginPath();ctx.arc(0,0,radius,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();
+   }
+   ctx.fillStyle='white';ctx.font='bold 13px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';
+   ctx.fillText(String(count),0,0,r*1.8);
+   map.addImage(id,ctx.getImageData(0,0,size,size),{pixelRatio:2});
+  });
+  map.addLayer({id:'points',type:'circle',source:'stops',filter:['!', ['has','point_count']],
+   paint:{'circle-radius':6,'circle-color':'#08736e','circle-stroke-width':2,'circle-stroke-color':'white'}});
+  map.addLayer({id:'clusters',type:'symbol',source:'stops',filter:['has','point_count'],
+   layout:{'icon-image':['concat','count-',['to-string',['get','point_count']]],'icon-allow-overlap':true}});
+  switchMapMode(heatMode);
+  for(const id of ['clusters','points']){
+   map.on('mouseenter',id,()=>map.getCanvas().style.cursor='pointer');
+   map.on('mouseleave',id,()=>map.getCanvas().style.cursor='');
+  }
+  map.on('click',async e=>{
+   if(heatMode)return;
+   const f=map.queryRenderedFeatures(e.point,{layers:['clusters','points']})[0];
+   if(!f)return;
+   const p=f.properties, coords=f.geometry.coordinates;
+   if(p.cluster){
+    const current=request;
+    try{
+     const zoom=await map.getSource('stops').getClusterExpansionZoom(p.cluster_id);
+     if(current===request&&!heatMode)map.easeTo({center:coords,zoom});
+    }catch{if(current===request&&!heatMode)map.zoomIn()}
+    return;
+   }
+   popup?.remove();
+   const feed=findFeed(p.feed_key);
+   popup=new maplibregl.Popup({maxWidth:'255px',anchor:'bottom',offset:10})
+    .setLngLat(coords).setHTML(`<strong>${esc(stopName(p.stop_name))}</strong><br>${esc(feedName(feed)??p.feed_key)}
+    <code>stop_id · ${esc(p.stop_id)}</code><code>feed_key · ${esc(p.feed_key)}</code>`).addTo(map);
+   mapLabels();
+   map.easeTo({center:coords,offset:[0,Math.min(75,$('surface').clientHeight/4)]});
+  });
+  if(selected)resetView();
+ });
+}
+async function loadStops(){
+ request?.abort();
+ const controller=request=new AbortController();
+ popup?.remove();
+ stopError='';stops=null;
+ for(const id of ['stops','rawStops'])map?.getSource(id)?.setData(empty);
+ mapStatus();
+ try{
+  const geo=await api('stops.geojson?limit=10000'+(selected?'&feed_key='+encodeURIComponent(selected):''),{signal:controller.signal});
+  if(controller!==request)return;
+  stops=geo;
+  if(!selected){
+   total=geo.features.length;
+   stopIndex=geo.features.map(({properties:p})=>({...p,name:stopKey(p.stop_name),latin:stopKey(stopLabels[p.stop_name])}));
+   buildAliases();
+  }
+  for(const id of ['stops','rawStops'])map?.getSource(id)?.setData(geo);
+  resetView();
+ }catch(e){if(controller!==request)return;stopError=e.message}
+ mapStatus();renderData();renderResults();if($('coverage').open)showCoverage();
+}
+
+// Results and provenance
+let results,resultsError='';
+const metrics=items=>'<div class="metrics">'+items.map(([value,name])=>`<div><b>${value}</b><small>${name}</small></div>`).join('')+'</div>';
+const categories={
+ departure_count:'出発便数',earliest_departure:'始発',feed_count:'フィード数',feed_license:'ライセンス',
+ feed_operator:'事業者',latest_departure:'終発',route_count:'路線数',route_serve_stop:'停車路線',
+ stop_count:'停留所数',stop_name_by_id:'停留所IDから名称を検索',stop_search_name:'停留所名検索',
+ stop_sequence_count:'停車回数',travel_time:'所要時間'
+};
+function benchmark(b) {
+ if(!b?.overall)return missing();
+ const acc=t('正解率','Accuracy'), exec=t('実行成功率','Execution success');
+ const table=(title,rows)=>`<table><thead><tr><th>${title}</th><th>${acc}</th><th>${exec}</th></tr></thead>
+ <tbody>${rows.map(([label,m])=>`<tr><th>${esc(label)}</th><td>${pct(m?.accuracy)}</td><td>${pct(m?.execution_success_rate)}</td></tr>`).join('')}</tbody></table>`;
+ const o=b.overall,cat=t('カテゴリ','Category');
+ return metrics([[number(o.n),t('質問数','Questions')],[pct(o.accuracy),acc],[pct(o.execution_success_rate),exec]])+
+ table(t('言語','Language'),['ja','en'].map(k=>[k.toUpperCase(),b.by_language?.[k]]))+
+ `<details id="categories"><summary>${t('カテゴリ別の結果','Results by category')}</summary>
+ ${table(cat,Object.entries(b.by_category||{}).map(([key,m])=>[t(categories[key]||key,key.replaceAll('_',' ')),m]))}</details>
+ <p>${t('正解は GTFS-JP からコードで算出。正解率は正解数を質問数で割った値です。すべてのツール呼び出しが成功し、回答が完了した場合を実行成功とします。','Reference answers are computed by code from GTFS-JP. Accuracy is correct answers divided by questions. Execution succeeds when the answer completes and all tool calls succeed.')}</p>`;
+}
+function baseline(m){
+ if(!m)return missing();
+ return metrics([[number(m.observations),t('観測数','Observations')],[number(m.anomalies),t('異常候補数','Flags')],[pct(m.anomaly_rate),t('検出率','Flag rate')]])+
+ Object.entries(m.by_feed||{}).map(([key,v])=>`<p>${esc(feedName(findFeed(key))||key)}<br>
+ ${number(v?.anomalies)} / ${number(v?.observations)} · <b>${pct(v?.anomaly_rate)}</b></p>`).join('');
+}
+function coverage(){
+ return `<article><h3>${t('データの収録範囲','Data coverage')}</h3>
+ ${metrics([[number(feeds?.length),t('フィード','Feeds')],[number(total),t('停留所','Stops')],[number(feeds?.filter(f=>f.has_rt).length),'GTFS-RT']])}
+ <p>${t('地図には GTFS-JP の停留所を表示。運行分析には保存済みの GTFS-RT を使用しています。','The map uses static GTFS-JP stops. Reliability analysis uses archived GTFS-RT updates.')}</p>
+ <small>GTFS Data Repository · gtfs-data.jp<br>${t('フィード別ライセンス','Per-feed licences')} · ATTRIBUTION.md</small></article>`;
+}
+function renderResults(){
+ const open=$('categories')?.open;
+ const o=results?.benchmark?.overall;
+ $('tab-results').innerHTML=icon('results')+t('結果','Results');
+ $('results').innerHTML=(resultsError?`<div class="alert">${esc(resultsError)}</div>`:!results?`<div class="loading">${loading()}</div>`:
+ `<article><h3>${t('ベンチマーク v0 · 日英統合評価','Benchmark v0 · clean combined run')}</h3>${benchmark(results.benchmark)}</article>
+ <article><h3>Model A2 · ${t('異常検知','Reliability')} <span class="badge amber">${t('探索的','Exploratory')}</span></h3>
+ <p>${t('フィード・停留所・時間帯ごとの中央値と MAD を使ったロバスト z スコアのベースラインです。正解データによる検証は未実施です。','Robust z-score baseline using median/MAD per feed, stop and hour. Flags have not been validated against ground truth.')}</p>
+ <h4>${t('遅延','Delay baseline')}</h4>${baseline(results.anomalies?.delays)}
+ <h4>${t('運行間隔','Headway baseline')}</h4>${baseline(results.anomalies?.headways)}</article>`)+coverage();
+ if(open&&$('categories'))$('categories').open=true;
+ $('score').textContent=Number.isFinite(o?.accuracy)?t('評価 v0 正解率 ','Benchmark v0 accuracy ')+pct(o.accuracy)+'  ↗':'';
+ $('score').hidden=!$('score').textContent;
+}
+function renderData(){
+ const expanded=[...$('data').querySelectorAll('details[open]')].map(el=>el.dataset.key);
+ $('data').innerHTML=coverage()+`<article><h3>${t('提供者とライセンス','Publishers & licences')}</h3>
+ ${feedError?`<p class="alert">${esc(feedError)}</p>`:!feeds?loading():feeds.map(f=>`
+ <details data-key="${esc(f.feed_key)}" ${expanded.includes(f.feed_key)?'open':''}><summary>${esc(feedName(f))} ${f.has_rt?'<span class="badge">GTFS-RT</span>':''}</summary>
+ ${feedDetails(f)}<p>${t('提供期間','Service dates')} · ${esc(f.latest_start_date)} – ${esc(f.latest_end_date)}</p>
+ <button class="link" data-feed="${esc(f.feed_key)}">${t('地図に表示','Show on map')}</button></details>`).join('')}
+ </article><article><h3>${t('プロジェクト','Project')}</h3><p>公共交通オープンデータチャレンジ2026<br>Apache-2.0 · Aichi Transit</p><small id="contact">${t('お問い合わせ先','Contact')} · —</small></article>`;
+}
+$('data').onclick=e=>{if(e.target.dataset.feed)choose(e.target.dataset.feed)};
+
+// Keep the full stop index independent of the map's current feed filter.
+let stopIndex=[], coverageTimer;
+const picked={origin:'',destination:''};
+function draftTrip(){
+ const {origin,destination}=picked;
+ if(!origin||!destination||busy)return;
+ input.value=t(origin+'から'+destination+'までの行き方を教えてください。','How can I get from '+stopName(origin)+' to '+stopName(destination)+'?');
+ $('coverage').open=false;
+ updateSend();input.focus();
+}
+
+function showCoverage(){
+ const output=$('matches');
+ if(total===null){output.textContent=stopError||loading();return}
+ const queries=[$('origin').value,$('destination').value].map(stopKey);
+ const groups=queries.map((q,i)=>{
+  if(!q)return null;
+  const hits=new Map();
+  for(const row of stopIndex){
+   const selectedName=picked[i?'destination':'origin'];
+   if(selectedName?row.stop_name!==selectedName:!row.name.includes(q)&&!row.latin.includes(q))continue;
+   if(!hits.has(row.feed_key))hits.set(row.feed_key,new Set());
+   hits.get(row.feed_key).add(row.stop_name);
+  }
+  return {hits,label:i?t('到着','To'):t('出発','From')};
+ }).filter(Boolean);
+ const both=groups.length===2;
+ const shared=both?[...groups[0].hits.keys()].filter(k=>groups[1].hits.has(k)):[];
+ output.innerHTML=groups.map(({hits,label})=>{
+  const names=new Set([...hits.values()].flatMap(set=>[...set]));
+  return `<p><b>${label}</b> · ${names.size?[...names].slice(0,5).map(name=>`<button class="pick" data-target="${label===t('出発','From')?'origin':'destination'}" data-name="${esc(name)}">${esc(stopName(name))}</button>`).join('')+(names.size>5?' …':''):t('一致する停留所なし','No matching stop name')}</p>`;
+ }).join('');
+ if(picked.origin&&picked.destination){
+  output.innerHTML+=`<button class="draft" data-trip="yes" ${busy?'disabled':''}>${t('この区間について質問を作成','Draft trip question')}</button>`;
+ }
+ const keys=both?shared:groups.length?[...groups[0].hits.keys()]:(feeds||[]).map(f=>f.feed_key);
+ if(both)output.innerHTML+=`<b>${shared.length?t('両方に一致するフィード','Feeds matching both names'):t('両方に一致するフィードはありません','No single feed matches both names')}</b>`;
+ output.innerHTML+=keys.map(key=>`<div class="service"><b>${esc(feedName(findFeed(key))||key)}</b><div>
+ <button class="link" data-map="${esc(key)}">${t('地図','Map')}</button>
+ <button class="link" data-routes="${esc(key)}" ${busy?'disabled':''}>${t('路線を質問','Ask about routes')}</button></div></div>`).join('');
+}
+$('matches').onclick=e=>{
+ if(e.target.dataset.trip){draftTrip();return}
+ const {map:key,routes,target,name:chosen}=e.target.dataset;
+ if(target){
+  picked[target]=chosen;
+  $(target).value=t(chosen,englishName(stopLabels,chosen));
+  showCoverage();
+  $(target==='origin'?'destination':target).focus();
+  return;
+ }
+ if(key){choose(key);$('coverage').open=false}
+ if(routes&&!busy){
+  const name=findFeed(routes)?.feed_name||routes;
+  input.value=t('「'+name+'」の路線一覧を教えてください。','Which routes are available in the feed '+englishName(serviceLabels,name)+'?');
+  $('coverage').open=false;
+  updateSend();input.focus();
+ }
+};
+function coverageTitle(){
+ $('coverageTitle').innerHTML=icon('pin')+' '+($('coverage').open?t('閉じて質問に戻る','Close search & return to chat'):t('停留所を探す・行き方を調べる','Find stops & plan a trip'));
+}
+$('coverage').ontoggle=()=>{
+ coverageTitle();
+ if($('coverage').open)showCoverage();
+};
+for(const id of ['origin','destination'])$(id).oninput=()=>{
+ picked[id]='';
+ clearTimeout(coverageTimer);
+ coverageTimer=setTimeout(showCoverage,150);
+};
+
+// The API returns free text. Fold diagnostic sections while keeping the original accessible.
+function formatText(value){
+ return esc(value).replace(/\*\*([^*\n]+)\*\*/g,'<strong>$1</strong>')
+  .replace(/`([^`\n]+)`/g,'<span class="inline-code">$1</span>');
+}
+function answerParts(answer){
+ const paragraphs=(answer||'').trim().split(/\n\s*\n/);
+ const diagnostics=/what i checked|sources?\s*[:：]|確認内容|確認したこと|参照元|データベース|\b(?:database|db|sql|stops_typed|list_feeds|search_stops|query_sql|plan_journey)\b/i;
+ const fold=paragraphs.findIndex((p,i)=>i>0&&diagnostics.test(p));
+ const lead=(fold<0?paragraphs:paragraphs.slice(0,fold)).join('\n\n');
+ const preview=lead.replace(/ in this database\b/gi,' in our coverage area').replace(/このデータベース内の/g,'収録されている');
+ return {preview,extra:preview!==lead?answer:fold<0?'':paragraphs.slice(fold).join('\n\n')};
+}
+
+// Chat sessions stay in memory. The API accepts one question per request.
+const prompts=[
+ ['pin','知多市のあいあいバスで朝倉駅前の停留所のstop_idは？'],
+ ['route','みよし市さんさんバスの路線は？'],
+ ['layers','How many stops does the feed みよし市さんさんバス contain?'],
+ ['clock','What is the earliest departure from the feed あおい交通 on 2026-12-21?']
+];
+const englishPrompts=[
+ 'What is the stop ID for Asakura Station on Chita Aiai Bus?',
+ 'Which routes does Miyoshi Sansan Bus operate?',
+ 'How many stops does Miyoshi Sansan Bus have?',
+ 'What is the earliest Aoi Kotsu departure on 2026-12-21?'
+];
+const japanesePrompts=[prompts[0][1],prompts[1][1],'みよし市さんさんバスの停留所はいくつありますか？','2026年12月21日のあおい交通の始発は何時ですか？'];
+const input=$('question'), form=document.querySelector('form');
+let busy=false;
+function scrollChat(){
+ if(active==='ask' && $('intro').hidden)$('thread').scrollTop=$('thread').scrollHeight;
+}
+function updateSend(){$('send').disabled=busy||!input.value.trim()}
+function chatLabels(){
+ document.querySelectorAll('[data-trace]').forEach(el=>el.textContent=t('回答の詳細・使用ツール','Answer details & tools'));
+ document.querySelectorAll('[data-role]').forEach(el=>el.textContent=el.dataset.role==='user'?t('あなた','You'):'Aichi Transit');
+ document.querySelectorAll('[data-turns]').forEach(el=>el.textContent=el.dataset.turns+t(' ターン',el.dataset.turns==='1'?' turn':' turns'));
+ document.querySelectorAll('[data-config]').forEach(el=>el.textContent=t('.env に OPENCODE_API_KEY を設定し、サーバーを再起動してください。','Set OPENCODE_API_KEY in .env and restart the server.'));
+}
+// The server accepts only a question. Use the selected language for the outer
+// request even when the rider enters a question in the other language.
+function chatRequest(question,signal){
+ return api('chat',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({question}),signal});
+}
+function riderQuestion(text){
+ const question=resolveQuestion(text);
+ return t(
+  '次の利用者の質問に、質問文の言語にかかわらず、わかりやすい日本語で回答してください。\n'+question,
+  'Answer the following passenger question in plain English, regardless of the language of the question.\n'+question
+ );
+}
+function replyLanguage(text,requested){
+ const prose=text.replace(/`[^`]*`|https?:\/\/\S+|[\w-]+__[\w-]+/g,'');
+ if(/です|ます|ません|ください|でした|あります|できる|の場合|[ぁ-ん]。/.test(prose))return 'ja';
+ if(/\b(?:the|there|this|that|your|is|are|no|not|from|to|available|please|cannot|found)\b/i.test(prose)
+    || (!/[ぁ-鿿]/u.test(prose)&&/[a-z]{2,}/i.test(prose)))return 'en';
+ return requested;
+}
+let translationQueue=Promise.resolve();
+let historyController=new AbortController();
+function renderReply(el,text){
+ const {preview,extra}=answerParts(text);
+ el.innerHTML=formatText(localizeAnswer(preview));
+ el.lang=lang;
+ el.closest('.message').querySelector('.trace section').innerHTML=formatText(extra);
+}
+function displayReplies(only=null){
+ const target=lang;
+ const signal=historyController.signal;
+ // Translate the newest answer first and pace older requests sequentially.
+ for(const el of only?[only]:[...document.querySelectorAll('.response')].reverse()){
+  el.closest('.message').querySelector('.retryTranslation')?.remove();
+  const original=el.dataset.original;
+  const source=replyLanguage(original,el.dataset.requested);
+  el.dataset[source]=original;
+  if(el.dataset[target]){
+   renderReply(el,el.dataset[target]);
+   continue;
+  }
+  el.lang=target;
+  el.textContent=t('日本語に翻訳しています…','Translating into English…');
+  if(el.dataset.pending)continue;
+  el.dataset.pending=target;
+  translationQueue=translationQueue.then(async()=>{
+   try{
+    if(signal.aborted||lang!==target)return;
+    const instruction=t(
+     '次の交通案内を自然な日本語に翻訳してください。検索や再計算はせず、時刻・日付・固有名詞・ID・注意事項を保ち、訳文だけを返してください。',
+     'Translate this transit answer into plain English. Do not look up or recalculate anything. Preserve all times, dates, names, IDs and caveats. Return only the translation.'
+    );
+    const response=await chatRequest(instruction+'\n'+JSON.stringify(original),signal);
+    const translated=response.answer?.trim();
+    if(!translated||response.error||replyLanguage(translated,target)!==target)throw new Error();
+    el.dataset[target]=translated;
+    if(!signal.aborted&&lang===target)renderReply(el,translated);
+   }catch{
+    if(signal.aborted||lang!==target)return;
+    renderReply(el,original);
+    el.lang=source;
+    el.insertAdjacentHTML('beforebegin','<button class="link retryTranslation">'+
+     t('翻訳できませんでした。もう一度翻訳する','Translation unavailable. Retry translation')+'</button>');
+   }finally{
+    delete el.dataset.pending;
+   }
+  });
+ }
+}
+$('messages').onclick=e=>{
+ if(e.target.classList.contains('retryTranslation'))displayReplies(e.target.nextElementSibling);
+};
+
+async function ask(question,requestText=question){
+ const requested=lang;
+ question=question.trim();
+ if(busy||!question)return;
+ $('coverage').open=false;
+ busy=true;
+ input.value='';
+ updateSend();
+ input.disabled=$('clear').disabled=true;
+ $('intro').hidden=true;
+ $('clear').hidden=false;
+ $('messages').insertAdjacentHTML('beforeend',`<div class="message outgoing"><small data-role="user">${t('あなた','You')}</small><div class="bubble user">${esc(question)}</div></div>`);
+ $('pending').hidden=false;
+ const start=Date.now();
+ const tick=()=>$('elapsed').textContent=Math.floor((Date.now()-start)/1000)+' s';
+ tick();
+ const timer=setInterval(tick,1000);
+ scrollChat();
+ let reply='';
+ try{
+  const d=await chatRequest(riderQuestion(requestText.trim()));
+  const {preview,extra}=answerParts(d.answer);
+  if(preview)reply+=`<div class="bubble response" data-requested="${requested}" data-original="${esc(d.answer)}">${formatText(localizeAnswer(preview))}</div>`;
+  if(d.error||!d.answer)reply+=`<div class="alert" role="alert">${esc(d.error||t('回答がありません','No answer returned'))}</div>`;
+  reply+=`<details class="trace"><summary data-trace></summary><section>${formatText(extra)}</section><div class="meta"><span data-turns="${number(d.turns)}"></span>
+  ${(d.tool_calls||[]).map(c=>`<span class="badge ${c.ok?'':'bad'}">${esc(c.name)} ${c.ok?'✓':'×'}</span>`).join('')}</div></details>`;
+ }catch(e){
+  const config=e.status===503 && /OPENCODE_API_KEY/i.test(e.message);
+  reply=`<div class="alert" role="alert">${esc(e.message)}${config?'<div data-config></div>':''}</div>`;
+ }finally{
+  clearInterval(timer);
+  $('pending').hidden=true;
+  $('messages').insertAdjacentHTML('beforeend',`<div class="message"><small>Aichi Transit</small>${reply}</div>`);
+  chatLabels();
+  const newest=document.querySelector('#messages .message:last-child .response');
+  if(newest?.dataset.original)displayReplies(newest);
+  busy=input.disabled=$('clear').disabled=false;
+  updateSend();scrollChat();if($('coverage').open)showCoverage();
+ }
+}
+input.oninput=updateSend;
+form.onsubmit=e=>{e.preventDefault();ask(input.value)};
+input.onkeydown=e=>{
+ if(!e.isComposing && e.key==='Enter' && (e.metaKey||e.ctrlKey)){e.preventDefault();ask(input.value)}
+};
+$('clear').onclick=()=>{
+ historyController.abort();
+ historyController=new AbortController();
+ translationQueue=Promise.resolve();
+ $('messages').replaceChildren();
+ $('intro').hidden=false;
+ $('clear').hidden=true;
+ $('thread').scrollTop=0;
+};
+$('suggestions').onclick=e=>{
+ const item=e.target.closest('button');
+ if(item){
+  const i=Number(item.dataset.index);
+  const prompt=t(japanesePrompts,englishPrompts)[i];
+  ask(prompt,lang==='en'&&i>=2?prompts[i][1]:prompt);
+ }
+};
+$('score').onclick=()=>selectTab('results',true);
+function translate(){
+ popup?.remove();
+ displayReplies();
+ document.documentElement.lang=lang;
+ for(const key of ['ja','en'])$(key).setAttribute('aria-pressed',lang===key);
+ $('subtitle').textContent=t('愛知県の公共交通オープンデータ','Aichi Prefecture · Open transit data');
+ $('tab-ask').innerHTML=icon('ask')+t('質問','Ask');
+ $('tab-data').innerHTML=icon('data')+t('データ','Data');
+ $('welcome').textContent=t('愛知の交通を調べる','Ask Aichi Transit');
+ label('modes',t('地図の表示','Map view'));
+ $('markers').textContent=t('停留所','Stops');
+ $('heat').textContent=t('密度図','Heatmap');
+ label('heat',t('停留所の密度を表示します。運行本数は示しません。','Show stop density. This does not measure service frequency.'));
+ $('scale').innerHTML=t('<b>停留所の密度</b> 低','<b>Stop density</b> Low')+'<i aria-hidden="true"></i>'+t('高','High');
+ coverageTitle();
+ for(const id of ['origin','destination']){
+  $(id).placeholder=id==='origin'?t('出発停留所','From stop'):t('到着停留所','To stop');
+  if(picked[id])$(id).value=t(picked[id],englishName(stopLabels,picked[id]));
+  label(id,$(id).placeholder);
+ }
+ $('coverageHint').textContent=t('日本語・英語で検索し、候補を選択してください。両方が同じフィードにあっても、直通便があるとは限りません。','Type in English or Japanese and select a match. A shared feed does not guarantee a direct trip. ≈ marks approximate readings.');
+ $('description').textContent=t('愛知県内の一部のバス・船の路線や時刻表を調べられます。鉄道・地下鉄・名古屋市営バスは対象外です。','Ask about selected bus and ferry services in Aichi. Trains, subways and Nagoya City Bus are outside current coverage.');
+ $('examples').textContent=t('質問の例','Suggested questions');
+ $('suggestions').innerHTML=(lang==='ja'?[0,1,2,3]:[2,3,0,1]).map(i=>`<button lang="${lang}" class="suggest" data-index="${i}">${icon(prompts[i][0])}${esc(t(japanesePrompts,englishPrompts)[i])}${icon('arrow')}</button>`).join('');
+ $('search').placeholder=t('フィード名・提供者で検索','Search feeds or publishers');
+ $('licenses').textContent=t('フィード別ライセンス','Feed licences');
+ $('clear').textContent=t('会話を消去','Clear chat');
+ $('thinking').textContent=t('考えています…（1分以上かかる場合があります）','Thinking… This can take over a minute.');
+ $('send').textContent=t('送信','Send');
+ $('home').innerHTML=icon('home');
+ $("shortcut").textContent=t('⌘ / Ctrl + Enter で送信','⌘ / Ctrl + Enter to send');
+ label('home',t('表示範囲をリセット','Reset map view'));
+ nav.setAttribute('aria-label',t('機能','Workspace'));
+ label('surface',t('愛知県の停留所地図','Aichi stop map'));
+ label('send',t('送信','Send'));
+ input.placeholder=t('停留所・路線・時刻表について質問…','Ask about Aichi transit…');
+ label('question',t('質問を入力','Ask about Aichi transit'));
+ label('search',$('search').placeholder);
+ label('toggle',t('地図のフィードを選択','Filter map by feed'));
+ chatLabels();mapLabels();mapStatus();choices();renderResults();renderData();if($('coverage').open)showCoverage();
+}
+for(const key of ['ja','en'])$(key).onclick=()=>{lang=key;translate()};
+selectTab('ask');
+translate();
+try{initMap()}catch{mapError=true;mapStatus()}
+loadStops();
+api('feeds').then(data=>{feeds=data;buildAliases()}).catch(e=>{feedError=e.message})
+ .finally(()=>{mapStatus();choices();renderData();renderResults();if($('coverage').open)showCoverage()});
+api('results').then(data=>{results=data}).catch(e=>{resultsError=e.message}).finally(renderResults);
+window.addEventListener('pagehide',e=>{
+ if(!e.persisted){request?.abort();observer?.disconnect();map?.remove()}
+});
+</script>
+</body>
+</html>

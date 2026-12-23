@@ -1,0 +1,46 @@
+{
+  "overall": {
+    "n": 4,
+    "correct": 4,
+    "accuracy": 1.0,
+    "executed": 4,
+    "execution_success_rate": 1.0,
+    "avg_turns": 4.5,
+    "input_tokens": 131504,
+    "output_tokens": 3204
+  },
+  "by_language": {
+    "en": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "executed": 2,
+      "execution_success_rate": 1.0,
+      "avg_turns": 4.0,
+      "input_tokens": 56449,
+      "output_tokens": 1447
+    },
+    "ja": {
+      "n": 2,
+      "correct": 2,
+      "accuracy": 1.0,
+      "executed": 2,
+      "execution_success_rate": 1.0,
+      "avg_turns": 5.0,
+      "input_tokens": 75055,
+      "output_tokens": 1757
+    }
+  },
+  "by_category": {
+    "travel_time": {
+      "n": 4,
+      "correct": 4,
+      "accuracy": 1.0,
+      "executed": 4,
+      "execution_success_rate": 1.0,
+      "avg_turns": 4.5,
+      "input_tokens": 131504,
+      "output_tokens": 3204
+    }
+  }
+}
