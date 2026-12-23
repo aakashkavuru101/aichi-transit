@@ -66,6 +66,10 @@ def rect(
     )
 
 
+def circle(cx: float, cy: float, r: float, *, fill: str) -> str:
+    return f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r:.1f}" fill="{fill}"/>'
+
+
 def line(
     x1: float,
     y1: float,
@@ -86,7 +90,8 @@ def line(
 def svg_open(width: int, height: int, title: str, desc: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="chart-title chart-desc">\n'
+        f'viewBox="0 0 {width} {height}" role="img" aria-labelledby="chart-title chart-desc" '
+        f'font-family="{escape(FONT)}">\n'
         f'<title id="chart-title">{escape(title)}</title>\n'
         f'<desc id="chart-desc">{escape(desc)}</desc>\n'
         f"<style>text {{ font-family: {FONT}; }}</style>\n"
@@ -119,8 +124,12 @@ def legend(colours: list[tuple[str, str]], x: float, y: float, *, gap: float = 1
     return "".join(parts)
 
 
+def pct_compact(value: float) -> str:
+    return "100%" if value >= 0.99995 else pct(value, 1)
+
+
 def chart_benchmark_languages(bench: dict) -> str:
-    width, height = 920, 356
+    width, height = 980, 356
     parts = [
         svg_open(
             width,
@@ -138,7 +147,7 @@ def chart_benchmark_languages(bench: dict) -> str:
             size=11.5,
             fill=MUTED,
         ),
-        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 673, 35),
+        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 735, 35, gap=108),
     ]
     panels = [
         (
@@ -148,14 +157,14 @@ def chart_benchmark_languages(bench: dict) -> str:
             bench["v0"],
         ),
         (
-            468,
+            510,
             "Benchmark v1 — held-out run 1 (228 Q)",
             "19 categories · pinned snapshot",
             bench["v1"],
         ),
     ]
     for panel_x, title, subtitle, summary in panels:
-        panel_w, panel_y, panel_h = 422, 76, 226
+        panel_w, panel_y, panel_h = 460, 76, 226
         parts.append(rect(panel_x, panel_y, panel_w, panel_h, fill=PANEL, stroke=BORDER, rx=12))
         parts.append(text(panel_x + 18, panel_y + 26, title, size=14, weight=600))
         parts.append(text(panel_x + 18, panel_y + 43, subtitle, size=10.5, fill=MUTED))
@@ -180,17 +189,17 @@ def chart_benchmark_languages(bench: dict) -> str:
         for idx, (label, item) in enumerate(groups):
             center = plot_left + (idx + 0.5) * group_w
             for offset, value, colour in (
-                (-32, item["accuracy"], TEAL),
-                (4, item["execution_success_rate"], AMBER),
+                (-34, item["accuracy"], TEAL),
+                (6, item["execution_success_rate"], AMBER),
             ):
                 bar_h = max(1.0, value * max_h)
                 top = plot_bottom - bar_h
-                parts.append(rect(center + offset, top, 20, bar_h, fill=colour, rx=3))
+                parts.append(rect(center + offset, top, 18, bar_h, fill=colour, rx=3))
                 parts.append(
                     text(
-                        center + offset + 10,
+                        center + offset + 9,
                         top - 5,
-                        pct(value, 1),
+                        pct_compact(value),
                         size=9,
                         weight=600,
                         anchor="middle",
@@ -232,37 +241,38 @@ def chart_v1_categories(bench: dict) -> str:
             item[0],
         ),
     )
-    row_h = 27
-    top = 116
-    width = 920
-    height = top + len(ordered) * row_h + 76
+    row_h = 28
+    top = 129
+    width = 980
+    height = top + len(ordered) * row_h + 70
     parts = [
         svg_open(
             width,
             height,
             "Benchmark v1 — accuracy and execution success by category",
-            "Horizontal paired bars for 19 benchmark v1 categories; new v1 categories starred.",
+            "Horizontal paired bars for 19 benchmark v1 categories; new v1 categories marked with a dot.",
         ),
         text(
-            28, 34, "Benchmark v1 — accuracy & execution success by category", size=22, weight=700
+            32, 34, "Benchmark v1 — accuracy & execution success by category", size=21, weight=700
         ),
         text(
-            28,
+            32,
             55,
             "228 questions · 114 mirrored JA/EN pairs · held-out run 2026-12-24 · "
             "DeepSeek V4.1 Flash 1214 (OpenCode Go)",
             size=11.5,
             fill=MUTED,
         ),
-        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 420, 86),
-        text(666, 86, "★ = new in v1", size=11, fill=MUTED),
-        text(28, 101, "Category", size=10, fill=MUTED, weight=600),
-        text(778, 101, "Acc", size=10, fill=TEAL, weight=600, anchor="end"),
-        text(846, 101, "Exec", size=10, fill=AMBER, weight=600, anchor="end"),
+        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 520, 82, gap=112),
+        circle(800, 77, 4, fill=AMBER),
+        text(810, 82, "new in v1", size=11, fill=MUTED),
+        text(46, 108, "Category", size=10, fill=MUTED, weight=600),
+        text(825, 108, "Accuracy", size=10, fill=TEAL, weight=600, anchor="end"),
+        text(925, 108, "Exec. success", size=10, fill=AMBER, weight=600, anchor="end"),
     ]
-    plot_left, plot_right = 266, 716
+    plot_left, plot_right = 330, 730
     plot_w = plot_right - plot_left
-    grid_top, grid_bottom = top, top + len(ordered) * row_h
+    grid_top, grid_bottom = 127, top + len(ordered) * row_h
     for tick in (0, 25, 50, 75, 100):
         x = plot_left + tick / 100 * plot_w
         parts.append(line(x, grid_top, x, grid_bottom, stroke=GRID, width=1))
@@ -270,19 +280,21 @@ def chart_v1_categories(bench: dict) -> str:
             parts.append(text(x, grid_top - 4, f"{tick}%", size=9, fill=MUTED, anchor="middle"))
     for idx, (category, metrics) in enumerate(ordered):
         row_top = top + idx * row_h
-        label = f"★ {category}" if category in new_categories else category
-        label_colour = INK if category in new_categories else "#334155"
-        parts.append(text(28, row_top + 18, label, size=11.5, fill=label_colour, weight=500))
+        if idx % 2 == 0:
+            parts.append(rect(32, row_top, 916, row_h, fill="#eef2f7", rx=4))
+        if category in new_categories:
+            parts.append(circle(36, row_top + 14, 3.6, fill=AMBER))
+        parts.append(text(48, row_top + 18.5, category, size=11.5, fill=INK, weight=500))
         for offset, value, colour in (
-            (3, metrics["accuracy"], TEAL),
-            (14, metrics["execution_success_rate"], AMBER),
+            (4, metrics["accuracy"], TEAL),
+            (15, metrics["execution_success_rate"], AMBER),
         ):
             bar_w = max(1.0, value * plot_w)
-            parts.append(rect(plot_left, row_top + offset, bar_w, 8, fill=colour, rx=2))
+            parts.append(rect(plot_left, row_top + offset, bar_w, 9, fill=colour, rx=2))
         parts.append(
             text(
-                778,
-                row_top + 18,
+                825,
+                row_top + 18.5,
                 pct(metrics["accuracy"], 1),
                 size=10.5,
                 fill=TEAL,
@@ -292,8 +304,8 @@ def chart_v1_categories(bench: dict) -> str:
         )
         parts.append(
             text(
-                846,
-                row_top + 18,
+                925,
+                row_top + 18.5,
                 pct(metrics["execution_success_rate"], 1),
                 size=10.5,
                 fill=AMBER,
@@ -301,22 +313,23 @@ def chart_v1_categories(bench: dict) -> str:
                 anchor="end",
             )
         )
-    note_y = top + len(ordered) * row_h + 28
+    note_y = grid_bottom + 28
     parts.append(
         text(
-            28,
+            32,
             note_y,
-            "All six new v1 categories (★) scored 100% accuracy · 14 of 19 categories at 100% accuracy.",
+            "All six new v1 categories (dots) scored 100% accuracy · 14 of 19 categories "
+            "at 100% accuracy.",
             size=10.5,
             fill=MUTED,
         )
     )
     parts.append(
         text(
-            28,
+            32,
             note_y + 17,
-            "7 incorrect answers were all max_turns_exceeded; 7 additional Binder/SQL tool errors "
-            "still ended with correct answers.",
+            "7 incorrect answers were all max_turns_exceeded; 7 additional Binder/SQL tool "
+            "errors still ended with correct answers.",
             size=10.5,
             fill=MUTED,
         )
