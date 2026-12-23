@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="462" viewBox="0 0 960 462" role="img" aria-labelledby="chart-title chart-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="462" viewBox="0 0 960 462" role="img" aria-labelledby="chart-title chart-desc" font-family="Inter, 'Noto Sans JP', 'Hiragino Sans', system-ui, -apple-system, sans-serif">
 <title id="chart-title">Archived data — static coverage and continuous GTFS-RT capture</title>
 <desc id="chart-desc">Snapshot of 32 static feeds, 5,790 stops, 3 GTFS-RT feeds, and 211k raw snapshots with per-day capture counts and extracted RT table counts.</desc>
 <style>text { font-family: Inter, 'Noto Sans JP', 'Hiragino Sans', system-ui, -apple-system, sans-serif; }</style>

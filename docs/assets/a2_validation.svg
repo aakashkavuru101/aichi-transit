@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="chart-title chart-desc">
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="430" viewBox="0 0 960 430" role="img" aria-labelledby="chart-title chart-desc" font-family="Inter, 'Noto Sans JP', 'Hiragino Sans', system-ui, -apple-system, sans-serif">
 <title id="chart-title">Model A2 — exploratory delay anomaly baseline</title>
 <desc id="chart-desc">Rolling delay anomaly rates by target date and baseline delay/headway flag rates by feed; exploratory with no ground-truth labels.</desc>
 <style>text { font-family: Inter, 'Noto Sans JP', 'Hiragino Sans', system-ui, -apple-system, sans-serif; }</style>
