@@ -1,0 +1,295 @@
+{
+  "provenance": {
+    "v0": "benchmark/results_combined.summary.json",
+    "v1": "benchmark/results_v1_run1.summary.json",
+    "pinned_manifest": "benchmark/benchmark_v1.manifest.json"
+  },
+  "v0": {
+    "questions": 128,
+    "accuracy": 1.0,
+    "execution_success_rate": 0.984375,
+    "correct": 128,
+    "executed": 126,
+    "avg_turns": 3.312,
+    "input_tokens": 2646050,
+    "output_tokens": 64173,
+    "by_language": {
+      "en": {
+        "n": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "executed": 64,
+        "execution_success_rate": 1.0
+      },
+      "ja": {
+        "n": 64,
+        "correct": 64,
+        "accuracy": 1.0,
+        "executed": 62,
+        "execution_success_rate": 0.96875
+      }
+    },
+    "by_category": {
+      "departure_count": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 11,
+        "execution_success_rate": 0.916667
+      },
+      "earliest_departure": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "feed_count": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0,
+        "executed": 2,
+        "execution_success_rate": 1.0
+      },
+      "feed_license": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "feed_operator": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "latest_departure": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "route_count": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "route_serve_stop": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "stop_count": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "stop_name_by_id": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "stop_search_name": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "stop_sequence_count": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 9,
+        "execution_success_rate": 0.9
+      },
+      "travel_time": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      }
+    }
+  },
+  "v1": {
+    "questions": 228,
+    "accuracy": 0.969298,
+    "execution_success_rate": 0.938596,
+    "correct": 221,
+    "executed": 214,
+    "avg_turns": 3.728,
+    "input_tokens": 5947385,
+    "output_tokens": 149023,
+    "by_language": {
+      "en": {
+        "n": 114,
+        "correct": 111,
+        "accuracy": 0.973684,
+        "executed": 108,
+        "execution_success_rate": 0.947368
+      },
+      "ja": {
+        "n": 114,
+        "correct": 110,
+        "accuracy": 0.964912,
+        "executed": 106,
+        "execution_success_rate": 0.929825
+      }
+    },
+    "by_category": {
+      "departure_count": {
+        "n": 12,
+        "correct": 10,
+        "accuracy": 0.833333,
+        "executed": 10,
+        "execution_success_rate": 0.833333
+      },
+      "earliest_departure": {
+        "n": 10,
+        "correct": 9,
+        "accuracy": 0.9,
+        "executed": 8,
+        "execution_success_rate": 0.8
+      },
+      "earliest_pair_departure": {
+        "n": 20,
+        "correct": 20,
+        "accuracy": 1.0,
+        "executed": 16,
+        "execution_success_rate": 0.8
+      },
+      "feed_count": {
+        "n": 2,
+        "correct": 2,
+        "accuracy": 1.0,
+        "executed": 2,
+        "execution_success_rate": 1.0
+      },
+      "feed_license": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "feed_operator": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "latest_departure": {
+        "n": 10,
+        "correct": 8,
+        "accuracy": 0.8,
+        "executed": 8,
+        "execution_success_rate": 0.8
+      },
+      "longest_trip_stop_count": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "route_count": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "route_serve_stop": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 9,
+        "execution_success_rate": 0.9
+      },
+      "stop_count": {
+        "n": 10,
+        "correct": 10,
+        "accuracy": 1.0,
+        "executed": 10,
+        "execution_success_rate": 1.0
+      },
+      "stop_name_by_id": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "stop_pair_trip_count": {
+        "n": 20,
+        "correct": 20,
+        "accuracy": 1.0,
+        "executed": 19,
+        "execution_success_rate": 0.95
+      },
+      "stop_routes_count": {
+        "n": 20,
+        "correct": 20,
+        "accuracy": 1.0,
+        "executed": 20,
+        "execution_success_rate": 1.0
+      },
+      "stop_search_name": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "stop_sequence_count": {
+        "n": 10,
+        "correct": 9,
+        "accuracy": 0.9,
+        "executed": 9,
+        "execution_success_rate": 0.9
+      },
+      "stops_named_count": {
+        "n": 12,
+        "correct": 12,
+        "accuracy": 1.0,
+        "executed": 12,
+        "execution_success_rate": 1.0
+      },
+      "travel_time": {
+        "n": 10,
+        "correct": 9,
+        "accuracy": 0.9,
+        "executed": 9,
+        "execution_success_rate": 0.9
+      },
+      "trips_on_date": {
+        "n": 16,
+        "correct": 16,
+        "accuracy": 1.0,
+        "executed": 16,
+        "execution_success_rate": 1.0
+      }
+    }
+  },
+  "v1_new_categories": [
+    "stop_routes_count",
+    "stops_named_count",
+    "trips_on_date",
+    "longest_trip_stop_count",
+    "earliest_pair_departure",
+    "stop_pair_trip_count"
+  ]
+}

@@ -1,5 +1,5 @@
 # Downloaded / generated data (never commit)
-data/
+/data/
 .env
 .env.*
 
