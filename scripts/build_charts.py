@@ -180,18 +180,18 @@ def chart_benchmark_languages(bench: dict) -> str:
         for idx, (label, item) in enumerate(groups):
             center = plot_left + (idx + 0.5) * group_w
             for offset, value, colour in (
-                (-26, item["accuracy"], TEAL),
+                (-32, item["accuracy"], TEAL),
                 (4, item["execution_success_rate"], AMBER),
             ):
                 bar_h = max(1.0, value * max_h)
                 top = plot_bottom - bar_h
-                parts.append(rect(center + offset, top, 22, bar_h, fill=colour, rx=3))
+                parts.append(rect(center + offset, top, 20, bar_h, fill=colour, rx=3))
                 parts.append(
                     text(
-                        center + offset + 11,
+                        center + offset + 10,
                         top - 5,
                         pct(value, 1),
-                        size=9.5,
+                        size=9,
                         weight=600,
                         anchor="middle",
                     )
@@ -254,8 +254,8 @@ def chart_v1_categories(bench: dict) -> str:
             size=11.5,
             fill=MUTED,
         ),
-        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 602, 86),
-        text(654, 86, "★ = new in v1", size=11, fill=MUTED),
+        legend([("Accuracy", TEAL), ("Execution success", AMBER)], 420, 86),
+        text(666, 86, "★ = new in v1", size=11, fill=MUTED),
         text(28, 101, "Category", size=10, fill=MUTED, weight=600),
         text(778, 101, "Acc", size=10, fill=TEAL, weight=600, anchor="end"),
         text(846, 101, "Exec", size=10, fill=AMBER, weight=600, anchor="end"),
@@ -378,7 +378,7 @@ def chart_archive(data: dict) -> str:
         text(
             lx + 16,
             ly + 40,
-            "9 endpoints × every 20 s · 20 s = 9 files per cycle",
+            "9 endpoints per cycle · 20 s interval · ~1,620 files/hour at full rate",
             size=10,
             fill=MUTED,
         )
@@ -387,8 +387,9 @@ def chart_archive(data: dict) -> str:
     plot_left, plot_right = lx + 48, lx + lw - 16
     plot_top, plot_bottom = ly + 64, ly + 174
     max_count = max((d["snapshots"] for d in days), default=1)
-    axis_max = 40000 if max_count <= 40000 else int(max_count * 1.15)
-    for tick in (0, axis_max // 2, axis_max):
+    axis_max = max(45000, int((max_count * 1.15 + 4999) // 5000) * 5000)
+    ticks = [axis_max * i / 3 for i in range(4)]
+    for tick in ticks:
         y = plot_bottom - tick / axis_max * (plot_bottom - plot_top)
         parts.append(line(plot_left, y, plot_right, y, stroke=GRID, width=1))
         parts.append(
@@ -452,11 +453,12 @@ def chart_archive(data: dict) -> str:
         parts.append(text(rx0 + rw - 16, y, f"{count:,}", size=11.5, weight=700, anchor="end"))
         if idx < len(rows) - 1:
             parts.append(line(rx0 + 16, y + 11, rx0 + rw - 16, y + 11, stroke=GRID, width=1))
+    alerts_count = data.get("rt_tables", {}).get("rt_alerts", 0)
     parts.append(
         text(
             rx0 + 16,
             ry0 + 199,
-            "Raw alerts 42,574 → 2 unique notices after dedupe.",
+            f"Raw alerts {alerts_count:,} → 2 unique notices after dedupe.",
             size=9.5,
             fill=MUTED,
         )
@@ -533,10 +535,16 @@ def chart_a2(data: dict) -> str:
             fill=MUTED,
         )
     )
+    parts.append(
+        line(lx + lw - 128, ly + 21, lx + lw - 104, ly + 21, stroke=AMBER, width=1.3, dash="5 4")
+    )
+    parts.append(
+        text(lx + lw - 98, ly + 25, f"pooled {pct(pooled['rate'], 2)}", size=10, fill="#b45309")
+    )
     plot_left, plot_right = lx + 46, lx + lw - 18
     plot_top, plot_bottom = ly + 64, ly + 190
-    max_rate = 0.12
-    for tick in (0, 0.04, 0.08, 0.12):
+    max_rate = 0.14
+    for tick in (0, 0.05, 0.10):
         y = plot_bottom - tick / max_rate * (plot_bottom - plot_top)
         parts.append(line(plot_left, y, plot_right, y, stroke=GRID, width=1))
         parts.append(
@@ -571,16 +579,6 @@ def chart_a2(data: dict) -> str:
     pooled_y = plot_bottom - pooled["rate"] / max_rate * (plot_bottom - plot_top)
     parts.append(
         line(plot_left, pooled_y, plot_right, pooled_y, stroke=AMBER, width=1.3, dash="5 4")
-    )
-    parts.append(
-        text(
-            plot_right,
-            pooled_y - 6,
-            f"pooled {pct(pooled['rate'], 2)}",
-            size=9,
-            fill="#b45309",
-            anchor="end",
-        )
     )
     parts.append(
         text(
