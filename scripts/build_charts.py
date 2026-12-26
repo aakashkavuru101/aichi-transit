@@ -345,8 +345,10 @@ def chart_archive(data: dict) -> str:
             width,
             height,
             "Archived data — static coverage and continuous GTFS-RT capture",
-            "Snapshot of 32 static feeds, 5,790 stops, 3 GTFS-RT feeds, and 211k raw snapshots "
-            "with per-day capture counts and extracted RT table counts.",
+            f"Snapshot of {data.get('static', {}).get('feeds', '—')} static feeds, "
+            f"{data.get('static', {}).get('stops_current', 0):,} stops, 4 GTFS-RT feeds, and "
+            f"{data.get('raw_snapshots', 0):,} raw snapshots with per-day capture counts and "
+            "extracted RT table counts.",
         ),
         text(
             30,
@@ -359,7 +361,7 @@ def chart_archive(data: dict) -> str:
             30,
             55,
             f"Snapshot {data.get('generated_at', '')[:16].replace('T', ' ')} JST · "
-            "Aichi GTFS Data Repository feeds",
+            "GTFS Data Repository + ODPT Center (Nagoya SRT)",
             size=11.5,
             fill=MUTED,
         ),
@@ -368,7 +370,7 @@ def chart_archive(data: dict) -> str:
     cards = [
         ("Static GTFS-JP feeds", str(static.get("feeds", "—")), "current + versioned history"),
         ("Current stops", f"{static.get('stops_current', 0):,}", "typed stop views across Aichi"),
-        ("GTFS-RT feeds archived", "3", "Chita · Owariasahi · Tokoname"),
+        ("GTFS-RT feeds archived", "4", "Chita · Owariasahi · Tokoname · SRT"),
         (
             "Raw RT snapshots",
             f"{data.get('raw_snapshots', 0):,}",
@@ -391,7 +393,7 @@ def chart_archive(data: dict) -> str:
         text(
             lx + 16,
             ly + 40,
-            "9 endpoints per cycle · 20 s interval · ~1,620 files/hour at full rate",
+            "9 GTFS-RT + 3 SRT endpoints · 20 s interval",
             size=10,
             fill=MUTED,
         )
@@ -441,8 +443,7 @@ def chart_archive(data: dict) -> str:
         text(
             lx + 16,
             ly + lh - 14,
-            "Dec 17 & Dec 24 are partial days · full days ≈ 23.2 h / 97% coverage "
-            "(active after keep-awake service)",
+            "Partial days at archive start/end · full days ≈ 23.2 h / 97–99% coverage",
             size=9.5,
             fill=MUTED,
         )

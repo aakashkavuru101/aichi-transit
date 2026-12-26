@@ -52,7 +52,7 @@ Base: `http://127.0.0.1:8000`
      "versions": [{"version": "9203cc7649ae", "rid": "current"}]
    }
    ```
-   Some nullable fields may be `null`. There are 32 feeds. `has_rt` is true for 3 feeds.
+   Some nullable fields may be `null`. There are 33 feeds (32 GTFS Data Repository + Nagoya SRT via ODPT Center). `has_rt` is true for 4 feeds (Chita, Owariasahi, Tokoname, Nagoya SRT).
 
 3. `GET /api/stops.geojson?feed_key=<optional>&limit=<1..10000>`
    -> GeoJSON FeatureCollection of Point features:
@@ -66,7 +66,7 @@ Base: `http://127.0.0.1:8000`
      }]
    }
    ```
-   No `feed_key` returns up to 5,000 stops across all feeds (currently 5,790 total in DB). Filtering by `feed_key` returns that feed’s stops. 503 JSON `{"detail": "..."}` if DB unavailable.
+   No `feed_key` returns up to 5,000 stops across all feeds (currently 5,801 total in DB after adding Nagoya SRT). Filtering by `feed_key` returns that feed’s stops. 503 JSON `{"detail": "..."}` if DB unavailable.
 
 4. `POST /api/chat`
    Request JSON: `{"question": "..."}`
@@ -192,7 +192,7 @@ Judges evaluate social-issue contribution, open-data impact, technical completen
   - Headway baseline: same.
   - One-line caveat: “Unvalidated robust z-score baseline (median/MAD per feed/stop/hour); not yet ground-truth validated.”
   - If null: muted message.
-- Data coverage card: 32 feeds, 5,790 stops, 3 GTFS-RT feeds; explain static GTFS-JP + archived RT; links: “Attribution” links to `ATTRIBUTION.md`? (browser cannot render markdown file automatically; show a short licence notice + link text `ATTRIBUTION.md` with a tooltip or path). Do not add dead links if unsure; visible text attribution is mandatory.
+- Data coverage card: 33 feeds, 5,801 stops, 4 GTFS-RT feeds (Chita, Owariasahi, Tokoname, Nagoya SRT); explain static GTFS-JP + archived RT; links: “Attribution” links to `ATTRIBUTION.md`? (browser cannot render markdown file automatically; show a short licence notice + link text `ATTRIBUTION.md` with a tooltip or path). Do not add dead links if unsure; visible text attribution is mandatory.
 
 ### 4. Visual design direction
 - Elegant transit/editorial feel: deep ink/navy (`#0b1f33`/`#0f172a`) for header/map chrome, warm off-white panels (`#f7f5ef` / `#fffdf8`), a primary accent such as Aichi-inspired indigo/teal (`#0f766e` or `#1d4ed8`) and a restrained amber/vermillion accent for highlights; ensure WCAG AA contrast (4.5:1 for body text).

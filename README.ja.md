@@ -27,9 +27,9 @@ SVG は `uv run python scripts/build_charts.py` で再生成できます。
 
 | 部分 | 内容 | 状態 |
 |---|---|---|
-| 静的データ取り込み | 愛知県の GTFS-JP フィード全32件・全バージョン → Parquet + DuckDB ビュー | ✅ 日次 ingest で日進市・知立市の更新を検出済み |
+| 静的データ取り込み | GTFSデータリポジトリ32フィード（版管理）+ ODPTセンターの名古屋市SRT → 愛知の33フィード | ✅ 日次 ingest で日進市・知立市の更新を検出済み |
 | 型付きレイヤー | 停留所・路線・時刻の型付きビュー、運行カレンダー展開、GTFS-RT protobuf → Parquet | ✅ |
-| GTFS-RT コレクター | 知多市・尾張旭市・常滑市の3フィードを20秒間隔で gzip 保存 | ✅ **launchd + caffeinate で24時間稼働中**、直近24時間カバー率 ~97% |
+| GTFS-RT コレクター | 知多市・尾張旭市・常滑市 + 名古屋市SRT（33フィード・12エンドポイント）を20秒間隔で gzip 保存 | ✅ **launchd + caffeinate で24時間稼働中**、直近24時間カバー率 ~99% |
 | エージェントツール + MCP | 多区間経路検索 `plan_journey` を含む9個の決定的ツール、MCP stdio サーバー、OpenCode Go プロバイダー、ツール呼び出しループ | ✅ |
 | ドリフト監視・来歴 | `drift` レポート（静的/RT カバレッジ・警告）、`pin-bench`（ベンチマークをフィード版に固定するマニフェスト） | ✅ |
 | ベンチマーク v0 | 128問（日本語64問 + 英語64問の対になるペア、13カテゴリ）、正解はコードで計算、評価ハーネス | ✅ クリーン統合: 正答率 100%、実行成功率 98.4% |
@@ -38,18 +38,19 @@ SVG は `uv run python scripts/build_charts.py` で再生成できます。
 | デモアプリ | FastAPI + MapLibre 地図 + チャット UI + ベンチマーク/A2 結果パネル + `/api/plan` | ✅ 最小構成（Codex による UI 刷新は進行中） |
 | モデル A1 予測 | 15〜60分先の交通量予測 | ⏳ xROAD データを6〜8週間蓄積後 |
 
-未統合：名古屋市営バス（BODIK）、名古屋 SRT（ODPT 開発者登録待ち）、xROAD 交通量（規約同意待ち）。
+未統合：名古屋市営バス（BODIK）、xROAD 交通量（規約同意待ち）。ODPT開発者登録とチャレンジ2026エントリーは完了済み（チャレンジ限定データ80件は愛知対象なしのため未使用）。
 
 ## クイックスタート（macOS）
 
 ```bash
 brew install uv git
 uv sync
-uv run pytest                          # オフラインテスト（101 tests）
+uv run pytest                          # オフラインテスト（105 tests）
 
 # 静的時刻表 → Parquet + data/aichi.duckdb
 uv run aichi-transit catalog           # フィード一覧 + ATTRIBUTION.md
-uv run aichi-transit ingest            # 現在の32フィード
+uv run aichi-transit ingest            # GTFSデータリポジトリの32フィード
+uv run aichi-transit ingest-odpt       # 名古屋市SRT静的GTFS-JP（ODPTセンター、CC BY 4.0）
 uv run aichi-transit summary
 
 # GTFS-RT アーカイブ（24時間稼働。Ctrl-C で停止）
@@ -161,7 +162,9 @@ scripts/build_charts.py                                     # docs/assets/*.svg 
 
 - 時刻表 + GTFS-RT：[GTFS Data Repository](https://gtfs-data.jp/)（AIGID と日本バス情報協会）。
   ライセンスはフィードごとに異なります（[ATTRIBUTION.md](ATTRIBUTION.md) 参照）。
-- 未統合：名古屋市営バス（BODIK）、名古屋 SRT（ODPT）、xROAD 交通量（JARTIC）。
+- 名古屋市 SRT 静的 GTFS-JP + GTFS-RT：[ODPT センター / CKAN](https://ckan.odpt.org/dataset)
+  （公開エンドポイント、CC BY 4.0）。チャレンジ限定データ（80件・愛知対象なし）は再配布しません。
+- 未統合：名古屋市営バス（BODIK）、xROAD 交通量（JARTIC）。
 
 秘密情報は `.env` に置いてください。`data/` と `.env` は Git 管理外です。
 
