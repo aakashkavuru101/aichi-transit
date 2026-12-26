@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Annotated
 
 import duckdb
+import httpx
 import typer
 
 from . import config
@@ -24,6 +25,7 @@ from .bench.harness import (
 from .bench.manifest import build_manifest, verify_manifest, write_manifest
 from .catalog import attribution_markdown, fetch_feeds, record_feeds, save_catalog
 from .collect.gtfs_rt import archive_once, effective_interval, realtime_targets, run_collector
+from .collect.odpt import ingest_odpt_static, odpt_attribution_markdown, odpt_feeds
 from .download import download_all
 from .load import create_views, load_zip, parquet_version_exists, record_version
 from .quality.drift import rt_drift_report, static_drift_report
@@ -38,7 +40,10 @@ def catalog(pref: int = config.DEFAULT_PREF) -> None:
     """Fetch the feed list and write catalog.json + ATTRIBUTION.md."""
     feeds = fetch_feeds(pref)
     save_catalog(feeds, config.DATA_DIR / "catalog.json")
-    Path("ATTRIBUTION.md").write_text(attribution_markdown(feeds), encoding="utf-8")
+    md = attribution_markdown(feeds)
+    if pref == config.DEFAULT_PREF:
+        md += odpt_attribution_markdown()
+    Path("ATTRIBUTION.md").write_text(md, encoding="utf-8")
     rt = [f for f in feeds if f.real_time.available]
     typer.echo(f"{len(feeds)} feeds for pref={pref}; {len(rt)} with GTFS-RT:")
     for f in rt:
@@ -67,6 +72,22 @@ def ingest(
     typer.echo(f"Done. Views in {config.DB_PATH}: {', '.join(tables)}")
 
 
+@app.command("ingest-odpt")
+def ingest_odpt_cmd() -> None:
+    """Download and load the public ODPT Nagoya SRT static GTFS-JP feed."""
+    try:
+        result = ingest_odpt_static()
+    except (httpx.HTTPError, OSError, ValueError, RuntimeError) as exc:
+        typer.echo(f"ODPT ingest failed: {exc}")
+        raise typer.Exit(code=1) from exc
+    typer.echo(
+        f"{'loaded' if result.loaded else 'already loaded'} "
+        f"{result.feed_key} version={result.version} "
+        f"stop_times={result.tables.get('stop_times', 0)}"
+    )
+    typer.echo(f"Views refreshed in {config.DB_PATH}")
+
+
 @app.command("collect-rt")
 def collect_rt(
     pref: int = config.DEFAULT_PREF,
@@ -77,6 +98,8 @@ def collect_rt(
 ) -> None:
     """Archive raw GTFS-RT protobufs 24/7 into data/raw_rt/."""
     feeds = [f for f in fetch_feeds(pref) if not f.feed_is_discontinued]
+    if pref == config.DEFAULT_PREF:
+        feeds += odpt_feeds()
     targets = realtime_targets(feeds)
     if not targets:
         typer.echo(f"No GTFS-RT endpoints advertised for pref={pref}")

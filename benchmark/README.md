@@ -61,6 +61,9 @@ daily 04:00 ingest cannot change expected answers mid-evaluation.
 
 Full held-out evaluation of `benchmark_v1.jsonl` on a frozen static DB snapshot
 (`data/bench_snapshot/aichi.duckdb`), pinned manifest `benchmark_v1.manifest.json`.
+Note: the frozen snapshot predates the Nagoya SRT (ODPT Center) addition; v0/v1 answers stay
+pinned to that 32-feed snapshot. The live DB now has 33 Aichi feeds (32 GTFS Data Repository +
+Nagoya SRT); regenerate a new benchmark version when evaluating updated coverage.
 Artifacts: `results_v1_run1.jsonl`, `results_v1_run1.summary.json`, log `data/logs/bench_v1_run1.log`.
 Runtime: 04:23–05:11 JST (~48 min). Model: `deepseek-v4.1-flash` via OpenCode Go.
 

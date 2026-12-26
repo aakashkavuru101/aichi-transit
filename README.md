@@ -27,9 +27,9 @@ Regenerate the SVGs with `uv run python scripts/build_charts.py`.
 
 | Part | What it does | Status |
 |---|---|---|
-| Static ingest | All 32 Aichi GTFS-JP feeds, every version → Parquet + DuckDB views | ✅ daily ingest; Nisshin/Chiryu updates detected |
+| Static ingest | 32 GTFS Data Repository feeds (versioned) + Nagoya SRT via ODPT Center → 33 Aichi feeds | ✅ daily ingest; Nisshin/Chiryu updates detected |
 | Typed layer | Typed stops/routes/stop-times views, calendar/service-date expansion, RT protobuf → Parquet | ✅ |
-| GTFS-RT collector | Raw gzip protobuf archive every 20 s for the 3 RT feeds (Chita, Owariasahi, Tokoname) | ✅ **running 24/7 via launchd + caffeinate**; ~97% last-24h coverage |
+| GTFS-RT collector | Chita, Owariasahi, Tokoname + Nagoya SRT (12 endpoints across 33 feeds), every 20 s | ✅ **running 24/7 via launchd + caffeinate**; ~99% last-24h coverage |
 | Agent tools + MCP | 9 deterministic tools incl. multi-leg `plan_journey`, MCP stdio server, OpenCode Go provider, tool loop | ✅ |
 | Drift + provenance | `drift` reports (static/RT coverage, field warnings), `pin-bench` manifests pinning benchmarks to feed versions | ✅ |
 | Benchmark v0 | 128 bilingual questions (64 JA + 64 EN pairs), code-computed answers, eval harness | ✅ clean combined: 100% accuracy, 98.4% execution success |
@@ -38,19 +38,20 @@ Regenerate the SVGs with `uv run python scripts/build_charts.py`.
 | Demo app | FastAPI + MapLibre map + chat UI + benchmark/A2 results panel + `/api/plan` | ✅ minimal; UI redesign with Codex pending |
 | Model A1 forecasting | 15–60 min traffic forecasting | ⏳ after 6–8 weeks of archived xROAD data |
 
-Not yet included: Nagoya City Bus (BODIK), Nagoya SRT (ODPT registration pending), xROAD counts
-(terms pending).
+Not yet included: Nagoya City Bus (BODIK), xROAD counts (terms pending). ODPT developer registration
+and Challenge 2026 entry are complete; Challenge-Limited datasets (80, none Aichi) are not used.
 
 ## Quick start (macOS)
 
 ```bash
 brew install uv git
 uv sync
-uv run pytest                          # offline tests (101 tests)
+uv run pytest                          # offline tests (105 tests)
 
 # Static timetables → Parquet + data/aichi.duckdb
 uv run aichi-transit catalog           # feed list + ATTRIBUTION.md
-uv run aichi-transit ingest            # 32 current feeds
+uv run aichi-transit ingest            # 32 GTFS Data Repository current feeds
+uv run aichi-transit ingest-odpt       # Nagoya SRT static GTFS-JP (ODPT Center, CC BY 4.0)
 uv run aichi-transit summary
 
 # GTFS-RT archive (run continuously on a host; Ctrl-C to stop)
@@ -169,7 +170,9 @@ fallback; Tokoname's non-GTFS `result.txt` artifact is skipped.
 
 - Timetables + GTFS-RT: [GTFS Data Repository](https://gtfs-data.jp/) (AIGID with the Japan Bus
   Information Association). Licences vary by feed; see [ATTRIBUTION.md](ATTRIBUTION.md).
-- Not yet included: Nagoya City Bus (BODIK), Nagoya SRT (ODPT), xROAD traffic counts (JARTIC).
+- Nagoya SRT static GTFS-JP + GTFS-RT: [ODPT Center / CKAN](https://ckan.odpt.org/dataset) (public
+  endpoints, CC BY 4.0). Challenge-Limited data (80 datasets, none Aichi) is not redistributed.
+- Not yet included: Nagoya City Bus (BODIK), xROAD traffic counts (JARTIC).
 
 Secrets belong in `.env`; `data/` and `.env` are gitignored.
 

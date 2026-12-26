@@ -36,3 +36,9 @@ Timetable data comes from the GTFS Data Repository (gtfs-data.jp). Each feed kee
 | 豊田市 | 豊田市　地域バス | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) |
 | 豊田市 | とよたおいでんバス | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) |
 | 豊山町 | とよやまタウンバス | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.ja) |
+
+## ODPT Center public data
+
+| Publisher | Dataset | Licence |
+|---|---|---|
+| 名古屋市住宅都市局 (City of Nagoya Housing & City Planning Bureau) | 名古屋市 SRT (static GTFS/GTFS-JP + GTFS-RT) — https://ckan.odpt.org/dataset/nagoya_housing_city_planning_bureau_nagoya_srt_all_lines | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) |
