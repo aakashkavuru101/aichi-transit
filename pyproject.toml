@@ -11,10 +11,12 @@ dependencies = [
     "fastapi>=0.168.1",
     "gtfs-realtime-bindings>=3.0.0",
     "httpx>=0.29.0",
+    "lightgbm>=4.7.0",
     "mcp>=2.3.0",
     "polars>=2.2.0",
     "pydantic>=2.14.4",
     "python-dotenv>=1.2.4",
+    "scikit-learn>=1.10.0",
     "typer>=0.29.3",
 ]
 
