@@ -1,0 +1,2948 @@
+{
+  "schema_version": "1.0",
+  "generated_by": "aichi_transit.models.forecast_bus",
+  "run_timestamp_utc": "2026-12-27 07:12 UTC",
+  "status": "ok",
+  "data_coverage": {
+    "rt_event_rows": 3765429,
+    "rt_feeds": [
+      "chitacity__chita-aiaibus",
+      "owariasahicity__communitybus",
+      "tokonamecity__Gruun"
+    ],
+    "rt_service_date_min": "2026-12-17",
+    "rt_service_date_max": "2026-12-27",
+    "feature_rows": 83953,
+    "realized_target_events": 29472,
+    "by_horizon_feed": [
+      {
+        "horizon_min": 15,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 6144,
+        "frac_trip_pred_available": 0.7584635416666666,
+        "frac_trend_available": 0.5867513020833334,
+        "mean_feed_snapshot_age_sec": 29.54541015625,
+        "mean_y_true": 174.84407552083334,
+        "median_y_true": 133.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 13312,
+        "frac_trip_pred_available": 0.7996544471153846,
+        "frac_trend_available": 0.6570763221153846,
+        "mean_feed_snapshot_age_sec": 43.87469951923077,
+        "mean_y_true": 343.00736177884613,
+        "median_y_true": 238.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 9279,
+        "frac_trip_pred_available": 0.23601681215648238,
+        "frac_trend_available": 0.043862485181592845,
+        "mean_feed_snapshot_age_sec": 27.707619355534,
+        "mean_y_true": 96.13622157560081,
+        "median_y_true": 94.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 5987,
+        "frac_trip_pred_available": 0.5187907132119592,
+        "frac_trend_available": 0.33789878069149826,
+        "mean_feed_snapshot_age_sec": 31.02321697010189,
+        "mean_y_true": 175.2582261566728,
+        "median_y_true": 132.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 13161,
+        "frac_trip_pred_available": 0.6529139123166933,
+        "frac_trend_available": 0.5321024238279766,
+        "mean_feed_snapshot_age_sec": 42.4178253932072,
+        "mean_y_true": 345.50869994681256,
+        "median_y_true": 240.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 9159,
+        "frac_trip_pred_available": 0.021181351675947157,
+        "frac_trend_available": 0.005677475706954907,
+        "mean_feed_snapshot_age_sec": 27.636532372529754,
+        "mean_y_true": 94.82083196855552,
+        "median_y_true": 93.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 5683,
+        "frac_trip_pred_available": 0.18001055780397676,
+        "frac_trend_available": 0.07460848143586134,
+        "mean_feed_snapshot_age_sec": 32.246700686257256,
+        "mean_y_true": 177.32869963047685,
+        "median_y_true": 137.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 12515,
+        "frac_trip_pred_available": 0.3841789852177387,
+        "frac_trend_available": 0.2407510986815821,
+        "mean_feed_snapshot_age_sec": 42.860327606871756,
+        "mean_y_true": 350.02301238513786,
+        "median_y_true": 246.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 8713,
+        "frac_trip_pred_available": 0.0,
+        "frac_trend_available": 0.0,
+        "mean_feed_snapshot_age_sec": 28.914725123378858,
+        "mean_y_true": 93.68082176058763,
+        "median_y_true": 94.0
+      }
+    ],
+    "delay_proxy_by_feed": [
+      {
+        "feed_key": "chitacity__chita-aiaibus",
+        "n_events": 6317,
+        "mean_delay_sec": 175.15893620389426,
+        "median_delay_sec": 132.0,
+        "p10_delay_sec": 10.0,
+        "p90_delay_sec": 396.0,
+        "min_delay_sec": -398.0,
+        "max_delay_sec": 1084.0
+      },
+      {
+        "feed_key": "owariasahicity__communitybus",
+        "n_events": 13750,
+        "mean_delay_sec": 341.84814545454543,
+        "median_delay_sec": 237.0,
+        "p10_delay_sec": 36.0,
+        "p90_delay_sec": 765.0,
+        "min_delay_sec": 0.0,
+        "max_delay_sec": 2989.0
+      },
+      {
+        "feed_key": "tokonamecity__Gruun",
+        "n_events": 9405,
+        "mean_delay_sec": 96.00893141945774,
+        "median_delay_sec": 94.0,
+        "p10_delay_sec": -55.0,
+        "p90_delay_sec": 226.0,
+        "min_delay_sec": -476.0,
+        "max_delay_sec": 1898.0
+      }
+    ]
+  },
+  "model_card": {
+    "model_name": "LightGBM L1 residual model anchored on baseline_persistence (LGBMRegressor, objective=regression_l1)",
+    "prediction_formula": "y_pred = anchor + LightGBM residual; anchor at test/serving time is baseline_persistence (latest fresh predicted delay at target stop at T, else baseline_seasonal_naive). For training rows without a trip prediction, anchor uses strictly prior-day historical median/mean proxy.",
+    "target_proxy": "Realized delay proxy (seconds): latest pre-arrival GTFS-RT prediction (captured_at <= scheduled arrival, within target_stale_sec) minus scheduled arrival/departure epoch; positive = late.",
+    "target_unit": "seconds",
+    "horizons_min": [
+      15,
+      30,
+      60
+    ],
+    "model_per_horizon": true,
+    "features": [
+      "hour_of_day",
+      "minute_of_hour",
+      "day_of_week",
+      "is_weekend",
+      "stop_sequence",
+      "total_stops",
+      "progress_ratio",
+      "stops_to_end",
+      "snap_age_sec",
+      "has_trip_pred",
+      "pred_delay_target",
+      "pred_age_sec",
+      "trip_delay_mean",
+      "trip_delay_min",
+      "trip_delay_max",
+      "trip_delay_std",
+      "trip_pred_stop_count",
+      "trip_min_stop_seq",
+      "prev_stop_delay",
+      "next_stop_delay",
+      "delay_delta_prev",
+      "delay_delta_next",
+      "trend_delay_target",
+      "pred_delay_change",
+      "pred_delay_slope_per_min",
+      "vehicle_current_stop_seq",
+      "vehicle_stops_to_target",
+      "vehicle_age_sec",
+      "vehicle_in_transit",
+      "hist_feed_mean",
+      "hist_feed_hour_mean",
+      "hist_stop_mean",
+      "hist_stop_hour_mean",
+      "hist_route_hour_mean",
+      "hist_feed_hour_median",
+      "hist_stop_median",
+      "hist_stop_hour_median",
+      "hist_feed_hour_count",
+      "hist_stop_count",
+      "hist_stop_hour_count",
+      "hist_route_hour_count",
+      "feed_code",
+      "route_code",
+      "stop_code"
+    ],
+    "base_numeric_features": [
+      "hour_of_day",
+      "minute_of_hour",
+      "day_of_week",
+      "is_weekend",
+      "stop_sequence",
+      "total_stops",
+      "progress_ratio",
+      "stops_to_end",
+      "snap_age_sec",
+      "has_trip_pred",
+      "pred_delay_target",
+      "pred_age_sec",
+      "trip_delay_mean",
+      "trip_delay_min",
+      "trip_delay_max",
+      "trip_delay_std",
+      "trip_pred_stop_count",
+      "trip_min_stop_seq",
+      "prev_stop_delay",
+      "next_stop_delay",
+      "delay_delta_prev",
+      "delay_delta_next",
+      "trend_delay_target",
+      "pred_delay_change",
+      "pred_delay_slope_per_min",
+      "vehicle_current_stop_seq",
+      "vehicle_stops_to_target",
+      "vehicle_age_sec",
+      "vehicle_in_transit"
+    ],
+    "history_features": [
+      "hist_feed_mean",
+      "hist_feed_hour_mean",
+      "hist_stop_mean",
+      "hist_stop_hour_mean",
+      "hist_route_hour_mean",
+      "hist_feed_hour_median",
+      "hist_stop_median",
+      "hist_stop_hour_median",
+      "hist_feed_hour_count",
+      "hist_stop_count",
+      "hist_stop_hour_count",
+      "hist_route_hour_count"
+    ],
+    "categorical_features": [
+      "feed_code",
+      "route_code",
+      "stop_code"
+    ],
+    "lgbm_params": {
+      "objective": "regression_l1",
+      "n_estimators": 300,
+      "learning_rate": 0.05,
+      "num_leaves": 31,
+      "min_child_samples": 30,
+      "subsample": 0.8,
+      "subsample_freq": 1,
+      "colsample_bytree": 0.8,
+      "reg_lambda": 1.0,
+      "random_state": 42,
+      "n_jobs": 1,
+      "verbose": -1
+    },
+    "baseline_seasonal_naive": "Training-only median delay by (feed_key, stop_id, hour_of_day) with min_group=5, fallback stop median -> feed median -> global median -> 0. MASE naive scale.",
+    "baseline_persistence": "Latest fresh predicted delay at target stop at issue time T, else baseline_seasonal_naive.",
+    "mase_scale": "baseline_seasonal_naive",
+    "history_prior_weight": 10.0,
+    "min_history_group": 5,
+    "fold_time_axis": "JST service_date midnight (naive datetime); rolling_origin_folds holds out whole service dates; latest service date is excluded from CV by the framework's t_max-exclusive anchor.",
+    "leakage_safeguards": [
+      "Features use only snapshots with captured_epoch <= issue_epoch (scheduled_epoch - 60 * horizon_min).",
+      "History stats for training rows use strictly earlier training service dates; test rows use training-window labels only.",
+      "Category maps and baseline medians are fitted on training rows only.",
+      "Fold assignment is by whole service date, so a trip/stop target and all its horizons are never split across train and test.",
+      "No random train/test split; no hyperparameter tuning on test rows."
+    ],
+    "feature_window_defaults_sec": {
+      "max_snapshot_age_sec": 600,
+      "target_stale_sec": 900,
+      "trend_lag_sec": 600
+    },
+    "n_labelled_rows": 83953,
+    "n_labelled_events": 29472,
+    "service_date_min": "2026-12-17",
+    "service_date_max": "2026-12-27",
+    "final_model_trained": true
+  },
+  "folds": [
+    {
+      "fold_id": 0,
+      "train_start": "2026-12-17T00:00:00",
+      "train_end": "2026-12-23T00:00:00",
+      "test_start": "2026-12-23T00:00:00",
+      "test_end": "2026-12-24T00:00:00",
+      "n_train_rows": 41830,
+      "n_test_rows": 9525,
+      "horizons": {
+        "15": {
+          "status": "ok",
+          "n_train": 14339,
+          "n_test": 3242
+        },
+        "30": {
+          "status": "ok",
+          "n_train": 14109,
+          "n_test": 3209
+        },
+        "60": {
+          "status": "ok",
+          "n_train": 13382,
+          "n_test": 3074
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "fold_id": 1,
+      "train_start": "2026-12-17T00:00:00",
+      "train_end": "2026-12-24T00:00:00",
+      "test_start": "2026-12-24T00:00:00",
+      "test_end": "2026-12-25T00:00:00",
+      "n_train_rows": 51355,
+      "n_test_rows": 10486,
+      "horizons": {
+        "15": {
+          "status": "ok",
+          "n_train": 17581,
+          "n_test": 3571
+        },
+        "30": {
+          "status": "ok",
+          "n_train": 17318,
+          "n_test": 3529
+        },
+        "60": {
+          "status": "ok",
+          "n_train": 16456,
+          "n_test": 3386
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "fold_id": 2,
+      "train_start": "2026-12-17T00:00:00",
+      "train_end": "2026-12-25T00:00:00",
+      "test_start": "2026-12-25T00:00:00",
+      "test_end": "2026-12-26T00:00:00",
+      "n_train_rows": 61841,
+      "n_test_rows": 10303,
+      "horizons": {
+        "15": {
+          "status": "ok",
+          "n_train": 21152,
+          "n_test": 3502
+        },
+        "30": {
+          "status": "ok",
+          "n_train": 20847,
+          "n_test": 3468
+        },
+        "60": {
+          "status": "ok",
+          "n_train": 19842,
+          "n_test": 3333
+        }
+      },
+      "status": "ok"
+    },
+    {
+      "fold_id": 3,
+      "train_start": "2026-12-17T00:00:00",
+      "train_end": "2026-12-26T00:00:00",
+      "test_start": "2026-12-26T00:00:00",
+      "test_end": "2026-12-27T00:00:00",
+      "n_train_rows": 72144,
+      "n_test_rows": 6760,
+      "horizons": {
+        "15": {
+          "status": "ok",
+          "n_train": 24654,
+          "n_test": 2330
+        },
+        "30": {
+          "status": "ok",
+          "n_train": 24315,
+          "n_test": 2279
+        },
+        "60": {
+          "status": "ok",
+          "n_train": 23175,
+          "n_test": 2151
+        }
+      },
+      "status": "ok"
+    }
+  ],
+  "metrics": {
+    "overall": {
+      "n": 37074,
+      "model": {
+        "n": 37074,
+        "mae": 110.01251908714666,
+        "rmse": 184.64249922062646,
+        "wape": 0.42974468882283257,
+        "smape": 54.66959104127584,
+        "mase": 0.7914186547539791
+      },
+      "baseline_persistence": {
+        "n": 37074,
+        "mae": 133.68811026595458,
+        "rmse": 231.21934018155264,
+        "wape": 0.5222292501096593,
+        "smape": 67.27042143736911,
+        "mase": 0.9617384026946162
+      },
+      "baseline_seasonal_naive": {
+        "n": 37074,
+        "mae": 139.0067297836759,
+        "rmse": 243.03986148721944,
+        "wape": 0.5430055081989738,
+        "smape": 60.62341659935124,
+        "mase": 1.0
+      },
+      "improvement": {
+        "mae_vs_persistence": 0.1770957127878351,
+        "mae_vs_seasonal_naive": 0.2085813452460209,
+        "rmse_vs_persistence": 0.2014400738465658,
+        "rmse_vs_seasonal_naive": 0.24027894810853437
+      }
+    },
+    "by_horizon": [
+      {
+        "horizon_min": 15,
+        "n": 12645,
+        "model": {
+          "n": 12645,
+          "mae": 83.50737977135464,
+          "rmse": 131.6512954605494,
+          "wape": 0.3285386496459891,
+          "smape": 48.99641535198217,
+          "mase": 0.603687132123185
+        },
+        "baseline_persistence": {
+          "n": 12645,
+          "mae": 106.7174772637406,
+          "rmse": 164.0526282264178,
+          "wape": 0.4198529036577762,
+          "smape": 64.02436050554947,
+          "mase": 0.7714763410510934
+        },
+        "baseline_seasonal_naive": {
+          "n": 12645,
+          "mae": 138.32890470541716,
+          "rmse": 242.02712750189167,
+          "wape": 0.5442200639435684,
+          "smape": 60.74926915292309,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.21749106226550638,
+          "mae_vs_seasonal_naive": 0.396312867876815,
+          "rmse_vs_persistence": 0.19750572189035334,
+          "rmse_vs_seasonal_naive": 0.4560473579164368
+        }
+      },
+      {
+        "horizon_min": 30,
+        "n": 12485,
+        "model": {
+          "n": 12485,
+          "mae": 112.1952394459851,
+          "rmse": 182.4091577257749,
+          "wape": 0.4397049682651732,
+          "smape": 55.91122563726343,
+          "mase": 0.8076442339777965
+        },
+        "baseline_persistence": {
+          "n": 12485,
+          "mae": 136.04865839006808,
+          "rmse": 227.8967730069392,
+          "wape": 0.5331890311506883,
+          "smape": 67.91282350096303,
+          "mase": 0.9793545165706714
+        },
+        "baseline_seasonal_naive": {
+          "n": 12485,
+          "mae": 138.9166599919904,
+          "rmse": 243.14412676364526,
+          "wape": 0.5444290317031613,
+          "smape": 60.7058523011498,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.17533005636624752,
+          "mae_vs_seasonal_naive": 0.1923557660222035,
+          "rmse_vs_persistence": 0.1995974523069674,
+          "rmse_vs_seasonal_naive": 0.24978999018516052
+        }
+      },
+      {
+        "horizon_min": 60,
+        "n": 11944,
+        "model": {
+          "n": 11944,
+          "mae": 135.79167372278735,
+          "rmse": 229.55222405915669,
+          "wape": 0.5247153756808788,
+          "smape": 59.377854492398825,
+          "mase": 0.9711997128998056
+        },
+        "baseline_persistence": {
+          "n": 11944,
+          "mae": 159.77419624916277,
+          "rmse": 288.3820780063686,
+          "wape": 0.6173867300592915,
+          "smape": 70.03549601195796,
+          "mase": 1.1427258334171662
+        },
+        "baseline_seasonal_naive": {
+          "n": 11944,
+          "mae": 139.81848626925654,
+          "rmse": 243.99889605821772,
+          "wape": 0.5402754641619333,
+          "smape": 60.40400808655224,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.15010260160517683,
+          "mae_vs_seasonal_naive": 0.02880028710019448,
+          "rmse_vs_persistence": 0.20399968803162838,
+          "rmse_vs_seasonal_naive": 0.05920794000483546
+        }
+      }
+    ],
+    "by_feed": [
+      {
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 8405,
+        "model": {
+          "n": 8405,
+          "mae": 96.95319966443599,
+          "rmse": 138.578532283819,
+          "wape": 0.4861916011789384,
+          "smape": 59.601063772469416,
+          "mase": 0.8009345575792092
+        },
+        "baseline_persistence": {
+          "n": 8405,
+          "mae": 109.10993456276026,
+          "rmse": 157.05984699588248,
+          "wape": 0.5471540286777827,
+          "smape": 71.33682420043107,
+          "mase": 0.9013618680867208
+        },
+        "baseline_seasonal_naive": {
+          "n": 8405,
+          "mae": 121.05008923259965,
+          "rmse": 176.72565071786772,
+          "wape": 0.6070303704318015,
+          "smape": 67.4944260568235,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.11141730537224083,
+          "mae_vs_seasonal_naive": 0.19906544242079086,
+          "rmse_vs_persistence": 0.11767052537971723,
+          "rmse_vs_seasonal_naive": 0.2158550175319394
+        }
+      },
+      {
+        "feed_key": "owariasahicity__communitybus",
+        "n": 17039,
+        "model": {
+          "n": 17039,
+          "mae": 158.18417564161192,
+          "rmse": 242.30833114726403,
+          "wape": 0.4204782011024546,
+          "smape": 57.61118714533751,
+          "mase": 0.7635681628265661
+        },
+        "baseline_persistence": {
+          "n": 17039,
+          "mae": 197.53615235635894,
+          "rmse": 309.7616285957107,
+          "wape": 0.5250818905153022,
+          "smape": 73.92151883294943,
+          "mase": 0.9535234250504621
+        },
+        "baseline_seasonal_naive": {
+          "n": 17039,
+          "mae": 207.16444627032104,
+          "rmse": 324.9918205618817,
+          "wape": 0.5506753968708361,
+          "smape": 64.94256728310185,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1992140488985293,
+          "mae_vs_seasonal_naive": 0.2364318371734338,
+          "rmse_vs_persistence": 0.21775872548915412,
+          "rmse_vs_seasonal_naive": 0.2544171397042096
+        }
+      },
+      {
+        "feed_key": "tokonamecity__Gruun",
+        "n": 11630,
+        "model": {
+          "n": 11630,
+          "mae": 48.87466214100301,
+          "rmse": 93.71125631912408,
+          "wape": 0.4046771237078165,
+          "smape": 46.79591225169809,
+          "mase": 0.9376113050310811
+        },
+        "baseline_persistence": {
+          "n": 11630,
+          "mae": 57.90760963026655,
+          "rmse": 109.63901773065277,
+          "wape": 0.4794689902584851,
+          "smape": 54.5871743396194,
+          "mase": 1.1108993302096795
+        },
+        "baseline_seasonal_naive": {
+          "n": 11630,
+          "mae": 52.12678417884781,
+          "rmse": 104.8040118026968,
+          "wape": 0.43160435623629956,
+          "smape": 49.329792954425926,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1559889545940141,
+          "mae_vs_seasonal_naive": 0.06238869496891882,
+          "rmse_vs_persistence": 0.14527457233024466,
+          "rmse_vs_seasonal_naive": 0.10584285174555974
+        }
+      }
+    ],
+    "by_horizon_feed": [
+      {
+        "horizon_min": 15,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2880,
+        "model": {
+          "n": 2880,
+          "mae": 76.24755807766341,
+          "rmse": 106.45663774816128,
+          "wape": 0.3878343407994494,
+          "smape": 52.77898723814748,
+          "mase": 0.636351027985188
+        },
+        "baseline_persistence": {
+          "n": 2880,
+          "mae": 88.32760416666666,
+          "rmse": 123.08072702329692,
+          "wape": 0.44927967531079843,
+          "smape": 66.79544825855145,
+          "mase": 0.7371693353599077
+        },
+        "baseline_seasonal_naive": {
+          "n": 2880,
+          "mae": 119.81996527777778,
+          "rmse": 175.1063657407025,
+          "wape": 0.6094660395653149,
+          "smape": 67.6448268380528,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.13676410905711003,
+          "mae_vs_seasonal_naive": 0.3636489720148121,
+          "rmse_vs_persistence": 0.1350665508499068,
+          "rmse_vs_seasonal_naive": 0.39204587281651276
+        }
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5795,
+        "model": {
+          "n": 5795,
+          "mae": 111.09431714734463,
+          "rmse": 162.84102958033088,
+          "wape": 0.29764170546070207,
+          "smape": 48.661979420982306,
+          "mase": 0.5406546624885574
+        },
+        "baseline_persistence": {
+          "n": 5795,
+          "mae": 142.23934426229508,
+          "rmse": 202.5972677269434,
+          "wape": 0.38108484841479906,
+          "smape": 63.074255788428474,
+          "mase": 0.6922259089340196
+        },
+        "baseline_seasonal_naive": {
+          "n": 5795,
+          "mae": 205.48110440034512,
+          "rmse": 322.7356578250248,
+          "wape": 0.5505209260393671,
+          "smape": 64.95806532325702,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.21896211119701006,
+          "mae_vs_seasonal_naive": 0.4593453375114426,
+          "rmse_vs_persistence": 0.19623284456232243,
+          "rmse_vs_seasonal_naive": 0.4954352714610259
+        }
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3970,
+        "model": {
+          "n": 3970,
+          "mae": 48.50536072449539,
+          "rmse": 90.97523620255518,
+          "wape": 0.39712084832162664,
+          "smape": 46.740558724271395,
+          "mase": 0.9026918243157569
+        },
+        "baseline_persistence": {
+          "n": 3970,
+          "mae": 68.20705289672544,
+          "rmse": 121.7317766271652,
+          "wape": 0.5584216322338763,
+          "smape": 63.40096607408106,
+          "mase": 1.269343183741202
+        },
+        "baseline_seasonal_naive": {
+          "n": 3970,
+          "mae": 53.73413098236776,
+          "rmse": 110.87377799712232,
+          "wape": 0.43992959460184033,
+          "smape": 49.603379999205536,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.28885124536990386,
+          "mae_vs_seasonal_naive": 0.09730817568424305,
+          "rmse_vs_persistence": 0.25265827277630076,
+          "rmse_vs_seasonal_naive": 0.17947022419569392
+        }
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2825,
+        "model": {
+          "n": 2825,
+          "mae": 99.49973145731053,
+          "rmse": 140.24111520465055,
+          "wape": 0.4994114473255127,
+          "smape": 60.86268798485353,
+          "mase": 0.8248770149456285
+        },
+        "baseline_persistence": {
+          "n": 2825,
+          "mae": 110.41946902654867,
+          "rmse": 155.4805323157968,
+          "wape": 0.5542200569970649,
+          "smape": 72.98704877629365,
+          "mase": 0.9154042997752097
+        },
+        "baseline_seasonal_naive": {
+          "n": 2825,
+          "mae": 120.6237168141593,
+          "rmse": 176.26939308357845,
+          "wape": 0.605437463133133,
+          "smape": 67.34903379379884,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.09889322657956863,
+          "mae_vs_seasonal_naive": 0.17512298505437154,
+          "rmse_vs_persistence": 0.0980149532816973,
+          "rmse_vs_seasonal_naive": 0.20439327128019907
+        }
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5740,
+        "model": {
+          "n": 5740,
+          "mae": 160.85785822494609,
+          "rmse": 235.49137905266753,
+          "wape": 0.4293781811131503,
+          "smape": 59.57566546811563,
+          "mase": 0.7784633622206751
+        },
+        "baseline_persistence": {
+          "n": 5740,
+          "mae": 203.71637630662022,
+          "rmse": 304.0808051533634,
+          "wape": 0.5437805034005697,
+          "smape": 76.85328941194011,
+          "mase": 0.9858749643259277
+        },
+        "baseline_seasonal_naive": {
+          "n": 5740,
+          "mae": 206.6351045296167,
+          "rmse": 324.10884811561266,
+          "wape": 0.5515714700924257,
+          "smape": 65.06152733675265,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.21038327334649998,
+          "mae_vs_seasonal_naive": 0.22153663777932486,
+          "rmse_vs_persistence": 0.22556315603710259,
+          "rmse_vs_seasonal_naive": 0.2734188516548442
+        }
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3920,
+        "model": {
+          "n": 3920,
+          "mae": 50.088448190058955,
+          "rmse": 102.93554681955526,
+          "wape": 0.4155793908649976,
+          "smape": 46.97710171863238,
+          "mase": 0.9461261277088335
+        },
+        "baseline_persistence": {
+          "n": 3920,
+          "mae": 55.43380102040816,
+          "rmse": 112.24824523650011,
+          "wape": 0.45992930693278866,
+          "smape": 51.16461923264224,
+          "mase": 1.0470950767851894
+        },
+        "baseline_seasonal_naive": {
+          "n": 3920,
+          "mae": 52.9405612244898,
+          "rmse": 109.91541680783827,
+          "wape": 0.4392431185378811,
+          "smape": 49.54040270393197,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.09642768007882582,
+          "mae_vs_seasonal_naive": 0.053873872291166476,
+          "rmse_vs_persistence": 0.08296520268377983,
+          "rmse_vs_seasonal_naive": 0.06350219278598292
+        }
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2700,
+        "model": {
+          "n": 2700,
+          "mae": 116.37479057370797,
+          "rmse": 164.66546235891406,
+          "wape": 0.5743940657018447,
+          "smape": 65.55791266834424,
+          "mase": 0.9476131416736755
+        },
+        "baseline_persistence": {
+          "n": 2700,
+          "mae": 129.90759259259258,
+          "rmse": 187.98343677037082,
+          "wape": 0.6411882668655582,
+          "smape": 74.45433467665381,
+          "mase": 1.0578076346007403
+        },
+        "baseline_seasonal_naive": {
+          "n": 2700,
+          "mae": 122.80833333333334,
+          "rmse": 178.90826145966128,
+          "wape": 0.6061482692054578,
+          "smape": 67.48612194315842,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.10417252563000894,
+          "mae_vs_seasonal_naive": 0.0523868583263245,
+          "rmse_vs_persistence": 0.1240427072303215,
+          "rmse_vs_seasonal_naive": 0.07960951039680504
+        }
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5504,
+        "model": {
+          "n": 5504,
+          "mae": 204.97538057365065,
+          "rmse": 309.8523528244621,
+          "wape": 0.538067791501051,
+          "smape": 64.98483416384987,
+          "mase": 0.9784549571734676
+        },
+        "baseline_persistence": {
+          "n": 5504,
+          "mae": 249.31131904069767,
+          "rmse": 396.73477202434907,
+          "wape": 0.6544512343727122,
+          "smape": 82.28480484668353,
+          "mase": 1.1900936361826897
+        },
+        "baseline_seasonal_naive": {
+          "n": 5504,
+          "mae": 209.48882630813952,
+          "rmse": 328.2621498392382,
+          "wape": 0.5499157498832707,
+          "smape": 64.80218903988697,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.177833636425507,
+          "mae_vs_seasonal_naive": 0.021545042826532378,
+          "rmse_vs_persistence": 0.21899370896220477,
+          "rmse_vs_seasonal_naive": 0.05608260661118565
+        }
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3740,
+        "model": {
+          "n": 3740,
+          "mae": 47.99447104775061,
+          "rmse": 86.12172743291106,
+          "wape": 0.40135257832237853,
+          "smape": 46.66476005744718,
+          "mase": 0.9682620397694894
+        },
+        "baseline_persistence": {
+          "n": 3740,
+          "mae": 49.56764705882353,
+          "rmse": 91.89080723633596,
+          "wape": 0.41450822384602315,
+          "smape": 48.81863499029795,
+          "mase": 1.0
+        },
+        "baseline_seasonal_naive": {
+          "n": 3740,
+          "mae": 49.56764705882353,
+          "rmse": 91.89080723633596,
+          "wape": 0.41450822384602315,
+          "smape": 48.81863499029795,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.031737960230510544,
+          "mae_vs_seasonal_naive": 0.031737960230510544,
+          "rmse_vs_persistence": 0.06278190361944781,
+          "rmse_vs_seasonal_naive": 0.06278190361944781
+        }
+      }
+    ],
+    "by_horizon_day_type": [
+      {
+        "horizon_min": 15,
+        "day_type": "weekday",
+        "n": 10315,
+        "model": {
+          "n": 10315,
+          "mae": 83.59107904485673,
+          "rmse": 131.16178231757684,
+          "wape": 0.32745994311987714,
+          "smape": 48.97138140227951,
+          "mase": 0.6124521472055992
+        },
+        "baseline_persistence": {
+          "n": 10315,
+          "mae": 107.66359670382937,
+          "rmse": 165.38851437847183,
+          "wape": 0.42176169581204365,
+          "smape": 63.917001562856576,
+          "mase": 0.7888258140770479
+        },
+        "baseline_seasonal_naive": {
+          "n": 10315,
+          "mae": 136.4858943286476,
+          "rmse": 238.59339684072592,
+          "wape": 0.5346702507517692,
+          "smape": 60.10716960523838,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.2235901307030776,
+          "mae_vs_seasonal_naive": 0.38754785279440085,
+          "rmse_vs_persistence": 0.2069474545407138,
+          "rmse_vs_seasonal_naive": 0.45027069460294217
+        }
+      },
+      {
+        "horizon_min": 15,
+        "day_type": "weekend",
+        "n": 2330,
+        "model": {
+          "n": 2330,
+          "mae": 83.13683985454169,
+          "rmse": 133.79687639565057,
+          "wape": 0.33342772308874274,
+          "smape": 49.107241614292484,
+          "mase": 0.5675335153569325
+        },
+        "baseline_persistence": {
+          "n": 2330,
+          "mae": 102.52896995708154,
+          "rmse": 158.00298558867684,
+          "wape": 0.4112015932195221,
+          "smape": 64.49964269176287,
+          "mase": 0.699913863065713
+        },
+        "baseline_seasonal_naive": {
+          "n": 2330,
+          "mae": 146.48798283261803,
+          "rmse": 256.67716526286864,
+          "wape": 0.5875031413414302,
+          "smape": 63.59186865265175,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.18913805640159426,
+          "mae_vs_seasonal_naive": 0.4324664846430675,
+          "rmse_vs_persistence": 0.15320032784722884,
+          "rmse_vs_seasonal_naive": 0.4787347902232507
+        }
+      },
+      {
+        "horizon_min": 30,
+        "day_type": "weekday",
+        "n": 10206,
+        "model": {
+          "n": 10206,
+          "mae": 112.22167485910711,
+          "rmse": 183.09388110778826,
+          "wape": 0.43833571902504603,
+          "smape": 55.96280127438842,
+          "mase": 0.8199038978175787
+        },
+        "baseline_persistence": {
+          "n": 10206,
+          "mae": 136.5582500489908,
+          "rmse": 230.35009932463092,
+          "wape": 0.5333939169877638,
+          "smape": 67.78064365856714,
+          "mase": 0.9977095925086245
+        },
+        "baseline_seasonal_naive": {
+          "n": 10206,
+          "mae": 136.87174211248285,
+          "rmse": 239.42844046001926,
+          "wape": 0.5346184110013487,
+          "smape": 60.021836477025275,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1782138770902003,
+          "mae_vs_seasonal_naive": 0.18009610218242136,
+          "rmse_vs_persistence": 0.20514954564983612,
+          "rmse_vs_seasonal_naive": 0.23528766776408908
+        }
+      },
+      {
+        "horizon_min": 30,
+        "day_type": "weekend",
+        "n": 2279,
+        "model": {
+          "n": 2279,
+          "mae": 112.07685426550098,
+          "rmse": 179.3107038654807,
+          "wape": 0.44595144715251894,
+          "smape": 55.680255495755056,
+          "mase": 0.75689567808795
+        },
+        "baseline_persistence": {
+          "n": 2279,
+          "mae": 133.76656428258008,
+          "rmse": 216.56944950517197,
+          "wape": 0.5322543473706265,
+          "smape": 68.50476183860783,
+          "mase": 0.9033741626822616
+        },
+        "baseline_seasonal_naive": {
+          "n": 2279,
+          "mae": 148.0743747257569,
+          "rmse": 259.1312749578,
+          "wape": 0.5891848243592429,
+          "smape": 63.76906664999348,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.16214597521739343,
+          "mae_vs_seasonal_naive": 0.24310432191205,
+          "rmse_vs_persistence": 0.17204063511645715,
+          "rmse_vs_seasonal_naive": 0.3080314064958706
+        }
+      },
+      {
+        "horizon_min": 60,
+        "day_type": "weekday",
+        "n": 9793,
+        "model": {
+          "n": 9793,
+          "mae": 135.42140903823892,
+          "rmse": 230.33734817688745,
+          "wape": 0.5235563546175499,
+          "smape": 59.52083056258793,
+          "mase": 0.9801936087808231
+        },
+        "baseline_persistence": {
+          "n": 9793,
+          "mae": 160.149902991933,
+          "rmse": 291.6058980812502,
+          "wape": 0.6191598507082043,
+          "smape": 69.98962483110915,
+          "mase": 1.1591809040713477
+        },
+        "baseline_seasonal_naive": {
+          "n": 9793,
+          "mae": 138.15781680792404,
+          "rmse": 240.78703712624213,
+          "wape": 0.5341356543517516,
+          "smape": 59.97415450970729,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.15440842293198076,
+          "mae_vs_seasonal_naive": 0.019806391219176888,
+          "rmse_vs_persistence": 0.21010737542520994,
+          "rmse_vs_seasonal_naive": 0.04339805445538174
+        }
+      },
+      {
+        "horizon_min": 60,
+        "day_type": "weekend",
+        "n": 2151,
+        "model": {
+          "n": 2151,
+          "mae": 137.47740224709344,
+          "rmse": 225.9432550399453,
+          "wape": 0.529976956375282,
+          "smape": 58.72691787902742,
+          "mase": 0.9328146121477796
+        },
+        "baseline_persistence": {
+          "n": 2151,
+          "mae": 158.06369130636912,
+          "rmse": 273.2243876666331,
+          "wape": 0.6093373359021461,
+          "smape": 70.24433677162898,
+          "mase": 1.0724971412799178
+        },
+        "baseline_seasonal_naive": {
+          "n": 2151,
+          "mae": 147.3791259879126,
+          "rmse": 258.1170464986107,
+          "wape": 0.5681482145257404,
+          "smape": 62.36103090293646,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1302404675554111,
+          "mae_vs_seasonal_naive": 0.0671853878522204,
+          "rmse_vs_persistence": 0.1730487275695774,
+          "rmse_vs_seasonal_naive": 0.12464806914191374
+        }
+      }
+    ],
+    "by_horizon_hour_bucket": [
+      {
+        "horizon_min": 15,
+        "hour_bucket": "afternoon_14_17",
+        "n": 4742,
+        "model": {
+          "n": 4742,
+          "mae": 88.23175198843941,
+          "rmse": 135.85032721416326,
+          "wape": 0.33374650748839146,
+          "smape": 49.21106740842384,
+          "mase": 0.610089295063058
+        },
+        "baseline_persistence": {
+          "n": 4742,
+          "mae": 109.92661324335724,
+          "rmse": 165.71560438056883,
+          "wape": 0.4158097558212903,
+          "smape": 63.21215768151622,
+          "mase": 0.7601010800635177
+        },
+        "baseline_seasonal_naive": {
+          "n": 4742,
+          "mae": 144.62104597216364,
+          "rmse": 232.51405516624664,
+          "wape": 0.5470453426885583,
+          "smape": 62.508356514123484,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.19735767904437668,
+          "mae_vs_seasonal_naive": 0.3899107049369421,
+          "rmse_vs_persistence": 0.1802200660465229,
+          "rmse_vs_seasonal_naive": 0.4157328376685409
+        }
+      },
+      {
+        "horizon_min": 15,
+        "hour_bucket": "evening_18_21",
+        "n": 1360,
+        "model": {
+          "n": 1360,
+          "mae": 90.89186529489783,
+          "rmse": 156.32126744357637,
+          "wape": 0.23981371140986593,
+          "smape": 38.93525432476882,
+          "mase": 0.450601876221614
+        },
+        "baseline_persistence": {
+          "n": 1360,
+          "mae": 119.07720588235294,
+          "rmse": 209.18068463299716,
+          "wape": 0.3141793448105942,
+          "smape": 50.84678446347905,
+          "mase": 0.5903323934625823
+        },
+        "baseline_seasonal_naive": {
+          "n": 1360,
+          "mae": 201.71213235294118,
+          "rmse": 399.6541287291977,
+          "wape": 0.5322075296728709,
+          "smape": 53.43385943291714,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.23669803451134,
+          "mae_vs_seasonal_naive": 0.549398123778386,
+          "rmse_vs_persistence": 0.25269740981181626,
+          "rmse_vs_seasonal_naive": 0.6088586199756281
+        }
+      },
+      {
+        "horizon_min": 15,
+        "hour_bucket": "midday_10_13",
+        "n": 4430,
+        "model": {
+          "n": 4430,
+          "mae": 81.12634802813734,
+          "rmse": 121.6542967556565,
+          "wape": 0.32334747240549727,
+          "smape": 47.711285232236925,
+          "mase": 0.6012817702426417
+        },
+        "baseline_persistence": {
+          "n": 4430,
+          "mae": 107.69074492099323,
+          "rmse": 154.90410490227694,
+          "wape": 0.42922590524586446,
+          "smape": 64.76603757444914,
+          "mase": 0.7981683302493199
+        },
+        "baseline_seasonal_naive": {
+          "n": 4430,
+          "mae": 134.92234762979683,
+          "rmse": 218.57892433290135,
+          "wape": 0.5377636382939289,
+          "smape": 61.23482827950486,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.24667297930146848,
+          "mae_vs_seasonal_naive": 0.3987182297573582,
+          "rmse_vs_persistence": 0.21464768908220003,
+          "rmse_vs_seasonal_naive": 0.44343080135954066
+        }
+      },
+      {
+        "horizon_min": 15,
+        "hour_bucket": "morning_06_09",
+        "n": 2113,
+        "model": {
+          "n": 2113,
+          "mae": 73.14396153047335,
+          "rmse": 124.69074863393132,
+          "wape": 0.46338200631988496,
+          "smape": 57.68473782043241,
+          "mase": 0.8077348129595001
+        },
+        "baseline_persistence": {
+          "n": 2113,
+          "mae": 89.51987695220066,
+          "rmse": 144.77329692033388,
+          "wape": 0.5671267910521598,
+          "smape": 72.77369311016652,
+          "mase": 0.9885754005273294
+        },
+        "baseline_seasonal_naive": {
+          "n": 2113,
+          "mae": 90.55442498816848,
+          "rmse": 162.01996883991458,
+          "wape": 0.5736808651617681,
+          "smape": 60.49197526822766,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1829304952069055,
+          "mae_vs_seasonal_naive": 0.19226518704049989,
+          "rmse_vs_persistence": 0.13871721314362012,
+          "rmse_vs_seasonal_naive": 0.2303988852316517
+        }
+      },
+      {
+        "horizon_min": 30,
+        "hour_bucket": "afternoon_14_17",
+        "n": 4739,
+        "model": {
+          "n": 4739,
+          "mae": 123.15374084266891,
+          "rmse": 191.28283993232205,
+          "wape": 0.4657361219777819,
+          "smape": 58.59441999146616,
+          "mase": 0.8513146631698675
+        },
+        "baseline_persistence": {
+          "n": 4739,
+          "mae": 143.38900611943447,
+          "rmse": 228.3547069312884,
+          "wape": 0.5422607481296758,
+          "smape": 70.49552541750096,
+          "mase": 0.9911933053075014
+        },
+        "baseline_seasonal_naive": {
+          "n": 4739,
+          "mae": 144.66300907364422,
+          "rmse": 232.57532026174067,
+          "wape": 0.5470787032418952,
+          "smape": 62.51652301273439,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1411214557126562,
+          "mae_vs_seasonal_naive": 0.14868533683013252,
+          "rmse_vs_persistence": 0.16234334512807405,
+          "rmse_vs_seasonal_naive": 0.17754454893557922
+        }
+      },
+      {
+        "horizon_min": 30,
+        "hour_bucket": "evening_18_21",
+        "n": 1362,
+        "model": {
+          "n": 1362,
+          "mae": 127.29910282164627,
+          "rmse": 237.75684963424746,
+          "wape": 0.336305015329479,
+          "smape": 44.941189727317365,
+          "mase": 0.6320141071772006
+        },
+        "baseline_persistence": {
+          "n": 1362,
+          "mae": 170.2129221732746,
+          "rmse": 341.73855731616607,
+          "wape": 0.449676848712438,
+          "smape": 49.66755840951,
+          "mase": 0.8450724761830122
+        },
+        "baseline_seasonal_naive": {
+          "n": 1362,
+          "mae": 201.41813509544787,
+          "rmse": 399.36059371271557,
+          "wape": 0.5321163111873192,
+          "smape": 53.36075147926405,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.252118457304567,
+          "mae_vs_seasonal_naive": 0.3679858928227993,
+          "rmse_vs_persistence": 0.30427268289108483,
+          "rmse_vs_seasonal_naive": 0.4046562095075398
+        }
+      },
+      {
+        "horizon_min": 30,
+        "hour_bucket": "midday_10_13",
+        "n": 4434,
+        "model": {
+          "n": 4434,
+          "mae": 106.57565661311587,
+          "rmse": 162.19502119585482,
+          "wape": 0.4254754729619511,
+          "smape": 54.13466659426763,
+          "mase": 0.7909192587546071
+        },
+        "baseline_persistence": {
+          "n": 4434,
+          "mae": 133.72496617050066,
+          "rmse": 203.72584312937107,
+          "wape": 0.5338620003511442,
+          "smape": 69.89701885356915,
+          "mase": 0.9923997137967537
+        },
+        "baseline_seasonal_naive": {
+          "n": 4434,
+          "mae": 134.74909788001804,
+          "rmse": 218.40591580194118,
+          "wape": 0.5379505787125615,
+          "smape": 61.241827436047295,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.20302349168493455,
+          "mae_vs_seasonal_naive": 0.20908074124539291,
+          "rmse_vs_persistence": 0.2038564243768677,
+          "rmse_vs_seasonal_naive": 0.25736891970023623
+        }
+      },
+      {
+        "horizon_min": 30,
+        "hour_bucket": "morning_06_09",
+        "n": 1950,
+        "model": {
+          "n": 1950,
+          "mae": 87.79187034055275,
+          "rmse": 157.51433741003956,
+          "wape": 0.5588224736707204,
+          "smape": 61.0921454636343,
+          "mase": 0.9671575902946363
+        },
+        "baseline_persistence": {
+          "n": 1950,
+          "mae": 99.63102564102564,
+          "rmse": 172.79332585935853,
+          "wape": 0.6341823677647642,
+          "smape": 69.86805656692725,
+          "mase": 1.0975834357301244
+        },
+        "baseline_seasonal_naive": {
+          "n": 1950,
+          "mae": 90.77307692307693,
+          "rmse": 164.91215571498694,
+          "wape": 0.5777987778604724,
+          "smape": 60.21700361862333,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.11883000525488738,
+          "mae_vs_seasonal_naive": 0.03284240970536362,
+          "rmse_vs_persistence": 0.0884234872691494,
+          "rmse_vs_seasonal_naive": 0.04485914499676313
+        }
+      },
+      {
+        "horizon_min": 60,
+        "hour_bucket": "afternoon_14_17",
+        "n": 4740,
+        "model": {
+          "n": 4740,
+          "mae": 147.91036567842374,
+          "rmse": 237.2486133446439,
+          "wape": 0.5594774131197834,
+          "smape": 62.72595754530193,
+          "mase": 1.022942513347849
+        },
+        "baseline_persistence": {
+          "n": 4740,
+          "mae": 163.72900843881857,
+          "rmse": 276.9431335289986,
+          "wape": 0.6193121197007482,
+          "smape": 71.64104704701285,
+          "mase": 1.1323436503733015
+        },
+        "baseline_seasonal_naive": {
+          "n": 4740,
+          "mae": 144.59303797468354,
+          "rmse": 232.52238515712014,
+          "wape": 0.546929476309227,
+          "smape": 62.47427589663302,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.0966147838506324,
+          "mae_vs_seasonal_naive": -0.02294251334784893,
+          "rmse_vs_persistence": 0.14333094191049262,
+          "rmse_vs_seasonal_naive": -0.020325906188903703
+        }
+      },
+      {
+        "horizon_min": 60,
+        "hour_bucket": "evening_18_21",
+        "n": 1362,
+        "model": {
+          "n": 1362,
+          "mae": 183.0308382943973,
+          "rmse": 351.16121953570985,
+          "wape": 0.483539848388451,
+          "smape": 51.62125473476211,
+          "mase": 0.9087108179591813
+        },
+        "baseline_persistence": {
+          "n": 1362,
+          "mae": 239.65014684287812,
+          "rmse": 489.2146443487026,
+          "wape": 0.6331195155446243,
+          "smape": 61.32407336522193,
+          "mase": 1.189814148211197
+        },
+        "baseline_seasonal_naive": {
+          "n": 1362,
+          "mae": 201.41813509544787,
+          "rmse": 399.36059371271557,
+          "wape": 0.5321163111873192,
+          "smape": 53.36075147926405,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.2362581842505698,
+          "mae_vs_seasonal_naive": 0.09128918204081869,
+          "rmse_vs_persistence": 0.28219397437863897,
+          "rmse_vs_seasonal_naive": 0.12069136248249489
+        }
+      },
+      {
+        "horizon_min": 60,
+        "hour_bucket": "midday_10_13",
+        "n": 4418,
+        "model": {
+          "n": 4418,
+          "mae": 126.46864217466812,
+          "rmse": 196.65209990156495,
+          "wape": 0.5038014337810313,
+          "smape": 58.41864765501994,
+          "mase": 0.941508907452496
+        },
+        "baseline_persistence": {
+          "n": 4418,
+          "mae": 154.31439565414215,
+          "rmse": 248.74415057352613,
+          "wape": 0.6147279866912524,
+          "smape": 72.78438564899722,
+          "mase": 1.148809503749263
+        },
+        "baseline_seasonal_naive": {
+          "n": 4418,
+          "mae": 134.32548664554096,
+          "rmse": 218.08981883855134,
+          "wape": 0.5351000184843717,
+          "smape": 60.851443637454054,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.18044819060098224,
+          "mae_vs_seasonal_naive": 0.05849109254750396,
+          "rmse_vs_persistence": 0.20942020365847083,
+          "rmse_vs_seasonal_naive": 0.09829766034542131
+        }
+      },
+      {
+        "horizon_min": 60,
+        "hour_bucket": "morning_06_09",
+        "n": 1424,
+        "model": {
+          "n": 1424,
+          "mae": 79.1953333880551,
+          "rmse": 129.20681138685535,
+          "wape": 0.5287536031685154,
+          "smape": 58.62803441282046,
+          "mase": 0.9652057287526091
+        },
+        "baseline_persistence": {
+          "n": 1424,
+          "mae": 87.15098314606742,
+          "rmse": 146.2085363291269,
+          "wape": 0.5818700974761233,
+          "smape": 64.49480171578857,
+          "mase": 1.0621664762344927
+        },
+        "baseline_seasonal_naive": {
+          "n": 1424,
+          "mae": 82.0502106741573,
+          "rmse": 138.85982911502495,
+          "wape": 0.5478144062114655,
+          "smape": 58.86122424909394,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.0912858291532802,
+          "mae_vs_seasonal_naive": 0.034794271247390866,
+          "rmse_vs_persistence": 0.11628407868059996,
+          "rmse_vs_seasonal_naive": 0.06951627255837609
+        }
+      }
+    ],
+    "by_fold_horizon": [
+      {
+        "fold_id": 0,
+        "horizon_min": 15,
+        "n": 3242,
+        "model": {
+          "n": 3242,
+          "mae": 84.77921095361259,
+          "rmse": 132.65717772868751,
+          "wape": 0.3696025564670543,
+          "smape": 53.21262573563391,
+          "mase": 0.5842020283873253
+        },
+        "baseline_persistence": {
+          "n": 3242,
+          "mae": 99.63217149907464,
+          "rmse": 151.28611829827418,
+          "wape": 0.434355367055381,
+          "smape": 66.79435862037901,
+          "mase": 0.6865517622503071
+        },
+        "baseline_seasonal_naive": {
+          "n": 3242,
+          "mae": 145.11967921036398,
+          "rmse": 233.98865160689806,
+          "wape": 0.632662227290331,
+          "smape": 65.61022488507376,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.14907795666784202,
+          "mae_vs_seasonal_naive": 0.4157979716126748,
+          "rmse_vs_persistence": 0.12313714423459547,
+          "rmse_vs_seasonal_naive": 0.4330614890180566
+        }
+      },
+      {
+        "fold_id": 0,
+        "horizon_min": 30,
+        "n": 3209,
+        "model": {
+          "n": 3209,
+          "mae": 109.83641297253334,
+          "rmse": 170.36051742385996,
+          "wape": 0.479184407395887,
+          "smape": 59.89863246982988,
+          "mase": 0.7572817426058005
+        },
+        "baseline_persistence": {
+          "n": 3209,
+          "mae": 119.26254284823932,
+          "rmse": 190.2678105922936,
+          "wape": 0.5203078776211607,
+          "smape": 67.93377982653482,
+          "mase": 0.8222714474324528
+        },
+        "baseline_seasonal_naive": {
+          "n": 3209,
+          "mae": 145.04035525085698,
+          "rmse": 234.3795518099597,
+          "wape": 0.6327689952579831,
+          "smape": 65.4837015031922,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.07903680108263883,
+          "mae_vs_seasonal_naive": 0.2427182573941995,
+          "rmse_vs_persistence": 0.10462775130729315,
+          "rmse_vs_seasonal_naive": 0.2731425753301544
+        }
+      },
+      {
+        "fold_id": 0,
+        "horizon_min": 60,
+        "n": 3074,
+        "model": {
+          "n": 3074,
+          "mae": 132.91819376551666,
+          "rmse": 200.73040588490423,
+          "wape": 0.5791905144867585,
+          "smape": 64.1918433994398,
+          "mase": 0.9100508326962122
+        },
+        "baseline_persistence": {
+          "n": 3074,
+          "mae": 147.5307417046194,
+          "rmse": 244.48546560480318,
+          "wape": 0.6428646355310291,
+          "smape": 72.26185291618073,
+          "mase": 1.0100985465799361
+        },
+        "baseline_seasonal_naive": {
+          "n": 3074,
+          "mae": 146.05579050097592,
+          "rmse": 233.400996769033,
+          "wape": 0.6364375413742415,
+          "smape": 65.54435624027751,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.09904747831038119,
+          "mae_vs_seasonal_naive": 0.08994916730378774,
+          "rmse_vs_persistence": 0.17896793828483248,
+          "rmse_vs_seasonal_naive": 0.13997622690728545
+        }
+      },
+      {
+        "fold_id": 1,
+        "horizon_min": 15,
+        "n": 3571,
+        "model": {
+          "n": 3571,
+          "mae": 81.40300577133404,
+          "rmse": 127.38305068517437,
+          "wape": 0.32523169053432205,
+          "smape": 49.623278315602505,
+          "mase": 0.6223988403963487
+        },
+        "baseline_persistence": {
+          "n": 3571,
+          "mae": 106.16563987678522,
+          "rmse": 163.30095735886215,
+          "wape": 0.42416653054283204,
+          "smape": 64.27832289925894,
+          "mase": 0.811731342388791
+        },
+        "baseline_seasonal_naive": {
+          "n": 3571,
+          "mae": 130.78913469616353,
+          "rmse": 241.89694160043172,
+          "wape": 0.5225454634960629,
+          "smape": 59.7670367555496,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.23324527723084842,
+          "mae_vs_seasonal_naive": 0.3776011596036513,
+          "rmse_vs_persistence": 0.21994914943919378,
+          "rmse_vs_seasonal_naive": 0.4733994988014887
+        }
+      },
+      {
+        "fold_id": 1,
+        "horizon_min": 30,
+        "n": 3529,
+        "model": {
+          "n": 3529,
+          "mae": 109.70820339783639,
+          "rmse": 185.47272051237442,
+          "wape": 0.4355464067567975,
+          "smape": 56.36636018006707,
+          "mase": 0.8349594280435952
+        },
+        "baseline_persistence": {
+          "n": 3529,
+          "mae": 136.77529045055257,
+          "rmse": 233.41656084263207,
+          "wape": 0.543003936294798,
+          "smape": 69.04108446945627,
+          "mase": 1.0409596980725164
+        },
+        "baseline_seasonal_naive": {
+          "n": 3529,
+          "mae": 131.39345423632759,
+          "rmse": 243.0435340930458,
+          "wape": 0.521637809129639,
+          "smape": 59.62340917535011,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.19789456826269045,
+          "mae_vs_seasonal_naive": 0.16504057195640476,
+          "rmse_vs_persistence": 0.20540033730760462,
+          "rmse_vs_seasonal_naive": 0.2368744916235097
+        }
+      },
+      {
+        "fold_id": 1,
+        "horizon_min": 60,
+        "n": 3386,
+        "model": {
+          "n": 3386,
+          "mae": 132.11950978996424,
+          "rmse": 232.46953871300772,
+          "wape": 0.5127843542621952,
+          "smape": 59.62433723275234,
+          "mase": 0.9967406945304714
+        },
+        "baseline_persistence": {
+          "n": 3386,
+          "mae": 162.51476668635559,
+          "rmse": 298.30598678920666,
+          "wape": 0.6307549114117608,
+          "smape": 71.81434639838687,
+          "mase": 1.2260496703017583
+        },
+        "baseline_seasonal_naive": {
+          "n": 3386,
+          "mae": 132.55153573538098,
+          "rmse": 245.01839362828312,
+          "wape": 0.5144611402705389,
+          "smape": 59.071132049622854,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.187030738905422,
+          "mae_vs_seasonal_naive": 0.003259305469528577,
+          "rmse_vs_persistence": 0.22070106196937056,
+          "rmse_vs_seasonal_naive": 0.051215970888753924
+        }
+      },
+      {
+        "fold_id": 2,
+        "horizon_min": 15,
+        "n": 3502,
+        "model": {
+          "n": 3502,
+          "mae": 84.72234289738758,
+          "rmse": 133.54553645059343,
+          "wape": 0.29798493976644236,
+          "smape": 44.380279744309405,
+          "mase": 0.6308340275184686
+        },
+        "baseline_persistence": {
+          "n": 3502,
+          "mae": 116.62621359223301,
+          "rmse": 179.40832820575275,
+          "wape": 0.41019705126144945,
+          "smape": 60.88482849809912,
+          "mase": 0.8683870336745152
+        },
+        "baseline_seasonal_naive": {
+          "n": 3502,
+          "mae": 134.302113078241,
+          "rmse": 239.4217414399308,
+          "wape": 0.47236662381488026,
+          "smape": 55.35951374830302,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.2735566020036695,
+          "mae_vs_seasonal_naive": 0.3691659724815313,
+          "rmse_vs_persistence": 0.25563357182929664,
+          "rmse_vs_seasonal_naive": 0.44221633487659245
+        }
+      },
+      {
+        "fold_id": 2,
+        "horizon_min": 30,
+        "n": 3468,
+        "model": {
+          "n": 3468,
+          "mae": 116.98648056292477,
+          "rmse": 191.822126073437,
+          "wape": 0.41044690319581234,
+          "smape": 51.91025176910824,
+          "mase": 0.8672871316297729
+        },
+        "baseline_persistence": {
+          "n": 3468,
+          "mae": 152.34140715109572,
+          "rmse": 259.2571267785461,
+          "wape": 0.5344896136098991,
+          "smape": 66.35633293635374,
+          "mase": 1.1293932546799745
+        },
+        "baseline_seasonal_naive": {
+          "n": 3468,
+          "mae": 134.88783160322953,
+          "rmse": 240.34280712466278,
+          "wape": 0.47325376824687365,
+          "smape": 55.37331429670291,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.23207693331272122,
+          "mae_vs_seasonal_naive": 0.1327128683702271,
+          "rmse_vs_persistence": 0.2601085707576754,
+          "rmse_vs_seasonal_naive": 0.20188114481852878
+        }
+      },
+      {
+        "fold_id": 2,
+        "horizon_min": 60,
+        "n": 3333,
+        "model": {
+          "n": 3333,
+          "mae": 141.08450972920997,
+          "rmse": 252.63343998940093,
+          "wape": 0.49230572101186054,
+          "smape": 55.10763912974684,
+          "mase": 1.0330638915153236
+        },
+        "baseline_persistence": {
+          "n": 3333,
+          "mae": 169.38598859885988,
+          "rmse": 322.9807725437279,
+          "wape": 0.5910619911889845,
+          "smape": 66.04022898343064,
+          "mase": 1.2402959678987313
+        },
+        "baseline_seasonal_naive": {
+          "n": 3333,
+          "mae": 136.56900690069006,
+          "rmse": 243.14667210434024,
+          "wape": 0.4765491515628664,
+          "smape": 55.754182691547406,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.16708276229785163,
+          "mae_vs_seasonal_naive": -0.033063891515323726,
+          "rmse_vs_persistence": 0.21780656476943294,
+          "rmse_vs_seasonal_naive": -0.03901664704252946
+        }
+      },
+      {
+        "fold_id": 3,
+        "horizon_min": 15,
+        "n": 2330,
+        "model": {
+          "n": 2330,
+          "mae": 83.13683985454169,
+          "rmse": 133.79687639565057,
+          "wape": 0.33342772308874274,
+          "smape": 49.107241614292484,
+          "mase": 0.5675335153569325
+        },
+        "baseline_persistence": {
+          "n": 2330,
+          "mae": 102.52896995708154,
+          "rmse": 158.00298558867684,
+          "wape": 0.4112015932195221,
+          "smape": 64.49964269176287,
+          "mase": 0.699913863065713
+        },
+        "baseline_seasonal_naive": {
+          "n": 2330,
+          "mae": 146.48798283261803,
+          "rmse": 256.67716526286864,
+          "wape": 0.5875031413414302,
+          "smape": 63.59186865265175,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.18913805640159426,
+          "mae_vs_seasonal_naive": 0.4324664846430675,
+          "rmse_vs_persistence": 0.15320032784722884,
+          "rmse_vs_seasonal_naive": 0.4787347902232507
+        }
+      },
+      {
+        "fold_id": 3,
+        "horizon_min": 30,
+        "n": 2279,
+        "model": {
+          "n": 2279,
+          "mae": 112.07685426550098,
+          "rmse": 179.3107038654807,
+          "wape": 0.44595144715251894,
+          "smape": 55.680255495755056,
+          "mase": 0.75689567808795
+        },
+        "baseline_persistence": {
+          "n": 2279,
+          "mae": 133.76656428258008,
+          "rmse": 216.56944950517197,
+          "wape": 0.5322543473706265,
+          "smape": 68.50476183860783,
+          "mase": 0.9033741626822616
+        },
+        "baseline_seasonal_naive": {
+          "n": 2279,
+          "mae": 148.0743747257569,
+          "rmse": 259.1312749578,
+          "wape": 0.5891848243592429,
+          "smape": 63.76906664999348,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.16214597521739343,
+          "mae_vs_seasonal_naive": 0.24310432191205,
+          "rmse_vs_persistence": 0.17204063511645715,
+          "rmse_vs_seasonal_naive": 0.3080314064958706
+        }
+      },
+      {
+        "fold_id": 3,
+        "horizon_min": 60,
+        "n": 2151,
+        "model": {
+          "n": 2151,
+          "mae": 137.47740224709344,
+          "rmse": 225.9432550399453,
+          "wape": 0.529976956375282,
+          "smape": 58.72691787902742,
+          "mase": 0.9328146121477796
+        },
+        "baseline_persistence": {
+          "n": 2151,
+          "mae": 158.06369130636912,
+          "rmse": 273.2243876666331,
+          "wape": 0.6093373359021461,
+          "smape": 70.24433677162898,
+          "mase": 1.0724971412799178
+        },
+        "baseline_seasonal_naive": {
+          "n": 2151,
+          "mae": 147.3791259879126,
+          "rmse": 258.1170464986107,
+          "wape": 0.5681482145257404,
+          "smape": 62.36103090293646,
+          "mase": 1.0
+        },
+        "improvement": {
+          "mae_vs_persistence": 0.1302404675554111,
+          "mae_vs_seasonal_naive": 0.0671853878522204,
+          "rmse_vs_persistence": 0.1730487275695774,
+          "rmse_vs_seasonal_naive": 0.12464806914191374
+        }
+      }
+    ]
+  },
+  "diagnostics": {
+    "error_by_horizon": [
+      {
+        "horizon_min": 15,
+        "n": 12645,
+        "bias": -16.45774413581185,
+        "median_ae": 51.86339569908165,
+        "p90_ae": 193.8239511768695,
+        "p95_ae": 267.47030305032877,
+        "frac_abs_err_gt_120s": 0.22095689996045867,
+        "frac_abs_err_gt_300s": 0.03685251087386319,
+        "mean_y_true": 244.29655990510082,
+        "median_y_true": 151.0
+      },
+      {
+        "horizon_min": 30,
+        "n": 12485,
+        "bias": -24.390745784250406,
+        "median_ae": 63.735649843590664,
+        "p90_ae": 276.24440418295785,
+        "p95_ae": 380.0918192598664,
+        "frac_abs_err_gt_120s": 0.3103724469363236,
+        "frac_abs_err_gt_300s": 0.08370044052863436,
+        "mean_y_true": 245.21698037645174,
+        "median_y_true": 151.0
+      },
+      {
+        "horizon_min": 60,
+        "n": 11944,
+        "bias": -29.131522413763243,
+        "median_ae": 70.99338618908749,
+        "p90_ae": 332.54312519860525,
+        "p95_ae": 476.1628601358515,
+        "frac_abs_err_gt_120s": 0.35046885465505695,
+        "frac_abs_err_gt_300s": 0.12081379772270597,
+        "mean_y_true": 248.86846952444742,
+        "median_y_true": 154.0
+      }
+    ],
+    "error_by_horizon_feed": [
+      {
+        "horizon_min": 15,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2880,
+        "bias": -12.60061388349323,
+        "median_ae": 54.20121500069461,
+        "p90_ae": 175.1979380853499,
+        "p95_ae": 218.4667423418604,
+        "frac_abs_err_gt_120s": 0.20972222222222223,
+        "frac_abs_err_gt_300s": 0.016666666666666666,
+        "mean_y_true": 187.18506944444445,
+        "median_y_true": 147.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5795,
+        "bias": -24.94327975521718,
+        "median_ae": 76.20576888953282,
+        "p90_ae": 252.84884665291986,
+        "p95_ae": 338.146995143769,
+        "frac_abs_err_gt_120s": 0.3188955996548749,
+        "frac_abs_err_gt_300s": 0.06505608283002588,
+        "mean_y_true": 373.2484900776532,
+        "median_y_true": 252.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3970,
+        "bias": -6.869546708160403,
+        "median_ae": 28.271220293747305,
+        "p90_ae": 110.45598593896031,
+        "p95_ae": 153.77297857939615,
+        "frac_abs_err_gt_120s": 0.08614609571788413,
+        "frac_abs_err_gt_300s": 0.010327455919395465,
+        "mean_y_true": 97.49672544080605,
+        "median_y_true": 94.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2825,
+        "bias": -17.507217776914526,
+        "median_ae": 68.18575789153118,
+        "p90_ae": 232.8682199747468,
+        "p95_ae": 296.7365217865341,
+        "frac_abs_err_gt_120s": 0.3093805309734513,
+        "frac_abs_err_gt_300s": 0.047787610619469026,
+        "mean_y_true": 189.76212389380532,
+        "median_y_true": 151.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5740,
+        "bias": -41.35590480685979,
+        "median_ae": 107.4404211305548,
+        "p90_ae": 365.8733891867191,
+        "p95_ae": 495.71202548519443,
+        "frac_abs_err_gt_120s": 0.4641114982578397,
+        "frac_abs_err_gt_300s": 0.14947735191637632,
+        "mean_y_true": 374.62979094076655,
+        "median_y_true": 252.5
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3920,
+        "bias": -4.509611557450921,
+        "median_ae": 26.50551658044622,
+        "p90_ae": 113.03463881090678,
+        "p95_ae": 155.78105725927358,
+        "frac_abs_err_gt_120s": 0.08596938775510204,
+        "frac_abs_err_gt_300s": 0.013265306122448979,
+        "mean_y_true": 95.68392857142857,
+        "median_y_true": 94.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2700,
+        "bias": -22.781710292907917,
+        "median_ae": 78.34414614845855,
+        "p90_ae": 278.0150086339441,
+        "p95_ae": 346.7003761311904,
+        "frac_abs_err_gt_120s": 0.3655555555555556,
+        "frac_abs_err_gt_300s": 0.07851851851851852,
+        "mean_y_true": 193.0511111111111,
+        "median_y_true": 155.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5504,
+        "bias": -50.67519480583657,
+        "median_ae": 128.5360429698328,
+        "p90_ae": 471.58500306036075,
+        "p95_ae": 641.49166573907,
+        "frac_abs_err_gt_120s": 0.520530523255814,
+        "frac_abs_err_gt_300s": 0.21656976744186046,
+        "mean_y_true": 380.9471293604651,
+        "median_y_true": 260.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3740,
+        "bias": -2.010698852356231,
+        "median_ae": 27.516031204169003,
+        "p90_ae": 113.46688603767649,
+        "p95_ae": 156.31851273968573,
+        "frac_abs_err_gt_120s": 0.0893048128342246,
+        "frac_abs_err_gt_300s": 0.010427807486631016,
+        "mean_y_true": 94.78983957219252,
+        "median_y_true": 94.0
+      }
+    ],
+    "availability_by_horizon_feed": [
+      {
+        "horizon_min": 15,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2880,
+        "frac_trip_pred_available": 0.7465277777777778,
+        "frac_trend_available": 0.6003472222222223,
+        "frac_vehicle_pos_available": 0.7465277777777778,
+        "mean_feed_snapshot_age_sec": 10.212847222222223,
+        "mean_y_true": 187.18506944444445,
+        "median_y_true": 147.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5795,
+        "frac_trip_pred_available": 0.7930974978429681,
+        "frac_trend_available": 0.6840379637618637,
+        "frac_vehicle_pos_available": 0.7924072476272649,
+        "mean_feed_snapshot_age_sec": 10.673166522864538,
+        "mean_y_true": 373.2484900776532,
+        "median_y_true": 252.0
+      },
+      {
+        "horizon_min": 15,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3970,
+        "frac_trip_pred_available": 0.23299748110831234,
+        "frac_trend_available": 0.04458438287153652,
+        "frac_vehicle_pos_available": 0.23299748110831234,
+        "mean_feed_snapshot_age_sec": 12.086649874055416,
+        "mean_y_true": 97.49672544080605,
+        "median_y_true": 94.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2825,
+        "frac_trip_pred_available": 0.5072566371681416,
+        "frac_trend_available": 0.34123893805309735,
+        "frac_vehicle_pos_available": 0.5072566371681416,
+        "mean_feed_snapshot_age_sec": 11.04,
+        "mean_y_true": 189.76212389380532,
+        "median_y_true": 151.0
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5740,
+        "frac_trip_pred_available": 0.6468641114982578,
+        "frac_trend_available": 0.5543554006968641,
+        "frac_vehicle_pos_available": 0.6463414634146342,
+        "mean_feed_snapshot_age_sec": 10.978048780487805,
+        "mean_y_true": 374.62979094076655,
+        "median_y_true": 252.5
+      },
+      {
+        "horizon_min": 30,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3920,
+        "frac_trip_pred_available": 0.020153061224489795,
+        "frac_trend_available": 0.006122448979591836,
+        "frac_vehicle_pos_available": 0.020153061224489795,
+        "mean_feed_snapshot_age_sec": 11.69795918367347,
+        "mean_y_true": 95.68392857142857,
+        "median_y_true": 94.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "chitacity__chita-aiaibus",
+        "n": 2700,
+        "frac_trip_pred_available": 0.17814814814814814,
+        "frac_trend_available": 0.0811111111111111,
+        "frac_vehicle_pos_available": 0.17814814814814814,
+        "mean_feed_snapshot_age_sec": 11.096296296296297,
+        "mean_y_true": 193.0511111111111,
+        "median_y_true": 155.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "owariasahicity__communitybus",
+        "n": 5504,
+        "frac_trip_pred_available": 0.3808139534883721,
+        "frac_trend_available": 0.25218023255813954,
+        "frac_vehicle_pos_available": 0.38063226744186046,
+        "mean_feed_snapshot_age_sec": 10.595566860465116,
+        "mean_y_true": 380.9471293604651,
+        "median_y_true": 260.0
+      },
+      {
+        "horizon_min": 60,
+        "feed_key": "tokonamecity__Gruun",
+        "n": 3740,
+        "frac_trip_pred_available": 0.0,
+        "frac_trend_available": 0.0,
+        "frac_vehicle_pos_available": 0.0,
+        "mean_feed_snapshot_age_sec": 12.106417112299464,
+        "mean_y_true": 94.78983957219252,
+        "median_y_true": 94.0
+      }
+    ]
+  },
+  "feature_importance": {
+    "15": [
+      {
+        "feature": "stop_code",
+        "gain": 69094.51752209663,
+        "gain_share": 0.3477121724444461
+      },
+      {
+        "feature": "stop_sequence",
+        "gain": 15910.98377943039,
+        "gain_share": 0.08007064719577486
+      },
+      {
+        "feature": "hist_stop_hour_median",
+        "gain": 12867.92482829094,
+        "gain_share": 0.06475671670282614
+      },
+      {
+        "feature": "hour_of_day",
+        "gain": 5876.9554851055145,
+        "gain_share": 0.02957526924523104
+      },
+      {
+        "feature": "hist_feed_hour_median",
+        "gain": 5571.125774025917,
+        "gain_share": 0.028036207724126478
+      },
+      {
+        "feature": "hist_route_hour_mean",
+        "gain": 5401.157240629196,
+        "gain_share": 0.027180855807446985
+      },
+      {
+        "feature": "route_code",
+        "gain": 4591.857334494591,
+        "gain_share": 0.023108124155023817
+      },
+      {
+        "feature": "hist_feed_hour_mean",
+        "gain": 4563.215142250061,
+        "gain_share": 0.022963984804376614
+      },
+      {
+        "feature": "vehicle_current_stop_seq",
+        "gain": 4501.305354595184,
+        "gain_share": 0.02265242916243777
+      },
+      {
+        "feature": "next_stop_delay",
+        "gain": 4467.942863821983,
+        "gain_share": 0.022484535318455175
+      },
+      {
+        "feature": "minute_of_hour",
+        "gain": 4415.620268702507,
+        "gain_share": 0.022221226392228056
+      },
+      {
+        "feature": "hist_route_hour_count",
+        "gain": 4000.9543108940125,
+        "gain_share": 0.020134455890035343
+      },
+      {
+        "feature": "hist_feed_hour_count",
+        "gain": 3641.738235592842,
+        "gain_share": 0.01832673211687211
+      },
+      {
+        "feature": "day_of_week",
+        "gain": 3636.443230032921,
+        "gain_share": 0.018300085460199865
+      },
+      {
+        "feature": "trip_min_stop_seq",
+        "gain": 3520.953756093979,
+        "gain_share": 0.017718894689674067
+      },
+      {
+        "feature": "hist_stop_median",
+        "gain": 3335.276273727417,
+        "gain_share": 0.016784488848471897
+      },
+      {
+        "feature": "trip_delay_max",
+        "gain": 3269.825144648552,
+        "gain_share": 0.016455111712671278
+      },
+      {
+        "feature": "trip_pred_stop_count",
+        "gain": 3249.990842103958,
+        "gain_share": 0.016355297303742296
+      },
+      {
+        "feature": "vehicle_stops_to_target",
+        "gain": 2866.5597141981125,
+        "gain_share": 0.014425713376561266
+      },
+      {
+        "feature": "hist_stop_hour_mean",
+        "gain": 2674.9520775079727,
+        "gain_share": 0.013461464547568892
+      },
+      {
+        "feature": "trip_delay_mean",
+        "gain": 2600.906483888626,
+        "gain_share": 0.013088836513671879
+      },
+      {
+        "feature": "trip_delay_min",
+        "gain": 2585.8307259082794,
+        "gain_share": 0.013012969067938336
+      },
+      {
+        "feature": "pred_delay_target",
+        "gain": 2516.3299922943115,
+        "gain_share": 0.012663212648209852
+      },
+      {
+        "feature": "trend_delay_target",
+        "gain": 2506.3397510051727,
+        "gain_share": 0.012612937624568797
+      },
+      {
+        "feature": "snap_age_sec",
+        "gain": 2419.0050073862076,
+        "gain_share": 0.01217343309479308
+      },
+      {
+        "feature": "pred_delay_slope_per_min",
+        "gain": 2315.518980383873,
+        "gain_share": 0.011652648630886537
+      },
+      {
+        "feature": "hist_stop_count",
+        "gain": 2253.0379518270493,
+        "gain_share": 0.01133821826860622
+      },
+      {
+        "feature": "progress_ratio",
+        "gain": 2180.842758655548,
+        "gain_share": 0.010974902214627246
+      },
+      {
+        "feature": "pred_delay_change",
+        "gain": 2075.5356283187866,
+        "gain_share": 0.01044495320598737
+      },
+      {
+        "feature": "pred_age_sec",
+        "gain": 1654.461876988411,
+        "gain_share": 0.008325936038126052
+      },
+      {
+        "feature": "hist_stop_mean",
+        "gain": 1481.3559931516647,
+        "gain_share": 0.007454795677206074
+      },
+      {
+        "feature": "hist_feed_mean",
+        "gain": 1419.4725143909454,
+        "gain_share": 0.007143372432497432
+      },
+      {
+        "feature": "trip_delay_std",
+        "gain": 1335.487302660942,
+        "gain_share": 0.006720724131718617
+      },
+      {
+        "feature": "stops_to_end",
+        "gain": 1234.1671713590622,
+        "gain_share": 0.0062108393502514556
+      },
+      {
+        "feature": "hist_stop_hour_count",
+        "gain": 818.0047671794891,
+        "gain_share": 0.004116538111362191
+      },
+      {
+        "feature": "total_stops",
+        "gain": 789.4151668548584,
+        "gain_share": 0.00397266342499483
+      },
+      {
+        "feature": "prev_stop_delay",
+        "gain": 482.28336775302887,
+        "gain_share": 0.0024270492587432826
+      },
+      {
+        "feature": "vehicle_age_sec",
+        "gain": 410.32615435123444,
+        "gain_share": 0.0020649308173345997
+      },
+      {
+        "feature": "feed_code",
+        "gain": 105.768115401268,
+        "gain_share": 0.0005322688760330141
+      },
+      {
+        "feature": "is_weekend",
+        "gain": 68.42794704437256,
+        "gain_share": 0.00034435771427310637
+      },
+      {
+        "feature": "delay_delta_next",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "delay_delta_prev",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "has_trip_pred",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "vehicle_in_transit",
+        "gain": 0.0,
+        "gain_share": 0.0
+      }
+    ],
+    "30": [
+      {
+        "feature": "stop_code",
+        "gain": 67450.7026270628,
+        "gain_share": 0.3185881934034455
+      },
+      {
+        "feature": "hist_stop_hour_median",
+        "gain": 13750.08215534687,
+        "gain_share": 0.06494541439014319
+      },
+      {
+        "feature": "stop_sequence",
+        "gain": 11511.497950315475,
+        "gain_share": 0.054371966377219264
+      },
+      {
+        "feature": "hist_route_hour_mean",
+        "gain": 9304.636834979057,
+        "gain_share": 0.04394835522946451
+      },
+      {
+        "feature": "hist_feed_hour_median",
+        "gain": 8666.115535259247,
+        "gain_share": 0.040932443765174804
+      },
+      {
+        "feature": "next_stop_delay",
+        "gain": 8107.54433131218,
+        "gain_share": 0.038294158560992456
+      },
+      {
+        "feature": "hour_of_day",
+        "gain": 7413.365894436836,
+        "gain_share": 0.03501536315204722
+      },
+      {
+        "feature": "hist_feed_hour_mean",
+        "gain": 6517.2583142519,
+        "gain_share": 0.030782800940727766
+      },
+      {
+        "feature": "hist_route_hour_count",
+        "gain": 6316.447182059288,
+        "gain_share": 0.029834314811913506
+      },
+      {
+        "feature": "hist_feed_hour_count",
+        "gain": 5821.085202336311,
+        "gain_share": 0.02749458413374296
+      },
+      {
+        "feature": "hist_stop_median",
+        "gain": 5723.941516876221,
+        "gain_share": 0.027035747827434932
+      },
+      {
+        "feature": "route_code",
+        "gain": 5413.738998174667,
+        "gain_share": 0.025570576136507657
+      },
+      {
+        "feature": "day_of_week",
+        "gain": 4961.097354531288,
+        "gain_share": 0.0234326253385029
+      },
+      {
+        "feature": "trip_pred_stop_count",
+        "gain": 4375.694216966629,
+        "gain_share": 0.020667605542628985
+      },
+      {
+        "feature": "minute_of_hour",
+        "gain": 4367.524204015732,
+        "gain_share": 0.020629016327621093
+      },
+      {
+        "feature": "hist_stop_hour_mean",
+        "gain": 2727.8258566856384,
+        "gain_share": 0.012884270700717642
+      },
+      {
+        "feature": "hist_stop_count",
+        "gain": 2691.0723510980606,
+        "gain_share": 0.012710673799716764
+      },
+      {
+        "feature": "pred_delay_target",
+        "gain": 2623.9445620775223,
+        "gain_share": 0.01239361081596305
+      },
+      {
+        "feature": "progress_ratio",
+        "gain": 2369.1227617263794,
+        "gain_share": 0.011190017467758082
+      },
+      {
+        "feature": "trend_delay_target",
+        "gain": 2353.6344163417816,
+        "gain_share": 0.011116861758733523
+      },
+      {
+        "feature": "pred_delay_change",
+        "gain": 2230.55881857872,
+        "gain_share": 0.010535541908587872
+      },
+      {
+        "feature": "trip_delay_max",
+        "gain": 2161.4449791908264,
+        "gain_share": 0.010209098263493352
+      },
+      {
+        "feature": "trip_delay_min",
+        "gain": 2087.9359632730484,
+        "gain_share": 0.009861894992541602
+      },
+      {
+        "feature": "trip_delay_mean",
+        "gain": 2078.872973203659,
+        "gain_share": 0.009819088001352727
+      },
+      {
+        "feature": "snap_age_sec",
+        "gain": 2069.5393112897873,
+        "gain_share": 0.009775002552704103
+      },
+      {
+        "feature": "trip_min_stop_seq",
+        "gain": 2027.492753982544,
+        "gain_share": 0.00957640511472909
+      },
+      {
+        "feature": "hist_stop_mean",
+        "gain": 2027.1104876995087,
+        "gain_share": 0.009574599566087371
+      },
+      {
+        "feature": "hist_feed_mean",
+        "gain": 1875.4475787878036,
+        "gain_share": 0.008858253994068007
+      },
+      {
+        "feature": "vehicle_stops_to_target",
+        "gain": 1819.1350477933884,
+        "gain_share": 0.008592274444311794
+      },
+      {
+        "feature": "vehicle_current_stop_seq",
+        "gain": 1777.1030416488647,
+        "gain_share": 0.00839374573547469
+      },
+      {
+        "feature": "pred_age_sec",
+        "gain": 1737.441020488739,
+        "gain_share": 0.008206411116619823
+      },
+      {
+        "feature": "total_stops",
+        "gain": 1341.2555083036423,
+        "gain_share": 0.0063351181328010564
+      },
+      {
+        "feature": "pred_delay_slope_per_min",
+        "gain": 1332.7137587070465,
+        "gain_share": 0.006294773103520484
+      },
+      {
+        "feature": "hist_stop_hour_count",
+        "gain": 1322.6546045541763,
+        "gain_share": 0.006247260955775357
+      },
+      {
+        "feature": "trip_delay_std",
+        "gain": 1104.5559403896332,
+        "gain_share": 0.005217121065549689
+      },
+      {
+        "feature": "stops_to_end",
+        "gain": 927.9079065322876,
+        "gain_share": 0.004382763886410352
+      },
+      {
+        "feature": "prev_stop_delay",
+        "gain": 615.8768471479416,
+        "gain_share": 0.002908955495641467
+      },
+      {
+        "feature": "vehicle_age_sec",
+        "gain": 571.4701520204544,
+        "gain_share": 0.0026992104785449745
+      },
+      {
+        "feature": "feed_code",
+        "gain": 74.75420105457306,
+        "gain_share": 0.00035308462233481485
+      },
+      {
+        "feature": "is_weekend",
+        "gain": 67.91815280914307,
+        "gain_share": 0.00032079608899555624
+      },
+      {
+        "feature": "delay_delta_next",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "delay_delta_prev",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "has_trip_pred",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "vehicle_in_transit",
+        "gain": 0.0,
+        "gain_share": 0.0
+      }
+    ],
+    "60": [
+      {
+        "feature": "stop_code",
+        "gain": 53994.79672849178,
+        "gain_share": 0.24581409308814317
+      },
+      {
+        "feature": "hist_stop_hour_median",
+        "gain": 18042.48034799099,
+        "gain_share": 0.08213932105538894
+      },
+      {
+        "feature": "stop_sequence",
+        "gain": 15038.166630744934,
+        "gain_share": 0.06846202812157895
+      },
+      {
+        "feature": "hist_route_hour_mean",
+        "gain": 12800.243574023247,
+        "gain_share": 0.058273768142468686
+      },
+      {
+        "feature": "trip_delay_min",
+        "gain": 9397.608755588531,
+        "gain_share": 0.042783097880118914
+      },
+      {
+        "feature": "hist_route_hour_count",
+        "gain": 9362.494282364845,
+        "gain_share": 0.04262323743221036
+      },
+      {
+        "feature": "hist_feed_hour_median",
+        "gain": 9052.689846515656,
+        "gain_share": 0.04121283678164605
+      },
+      {
+        "feature": "hour_of_day",
+        "gain": 8388.364772081375,
+        "gain_share": 0.03818846266447105
+      },
+      {
+        "feature": "hist_feed_hour_mean",
+        "gain": 8101.428660750389,
+        "gain_share": 0.03688217123910031
+      },
+      {
+        "feature": "hist_feed_hour_count",
+        "gain": 7875.552200078964,
+        "gain_share": 0.03585385701821155
+      },
+      {
+        "feature": "route_code",
+        "gain": 6740.797143101692,
+        "gain_share": 0.03068782617619038
+      },
+      {
+        "feature": "day_of_week",
+        "gain": 6438.00266122818,
+        "gain_share": 0.029309338702145384
+      },
+      {
+        "feature": "pred_age_sec",
+        "gain": 4621.683291196823,
+        "gain_share": 0.02104045122123206
+      },
+      {
+        "feature": "minute_of_hour",
+        "gain": 4411.177361011505,
+        "gain_share": 0.02008211213203469
+      },
+      {
+        "feature": "hist_stop_median",
+        "gain": 4023.901132941246,
+        "gain_share": 0.018319017157228463
+      },
+      {
+        "feature": "hist_feed_mean",
+        "gain": 3626.668156147003,
+        "gain_share": 0.016510593571037704
+      },
+      {
+        "feature": "trip_delay_mean",
+        "gain": 3348.159125804901,
+        "gain_share": 0.015242666865902492
+      },
+      {
+        "feature": "hist_stop_hour_mean",
+        "gain": 3124.0531837940216,
+        "gain_share": 0.014222413022405764
+      },
+      {
+        "feature": "hist_stop_count",
+        "gain": 2893.4270108938217,
+        "gain_share": 0.013172475491963365
+      },
+      {
+        "feature": "progress_ratio",
+        "gain": 2835.777470469475,
+        "gain_share": 0.012910022989963644
+      },
+      {
+        "feature": "trip_pred_stop_count",
+        "gain": 2745.4544866085052,
+        "gain_share": 0.01249882295388529
+      },
+      {
+        "feature": "pred_delay_target",
+        "gain": 2593.949638724327,
+        "gain_share": 0.011809089330692397
+      },
+      {
+        "feature": "total_stops",
+        "gain": 2457.9360996484756,
+        "gain_share": 0.011189880688723442
+      },
+      {
+        "feature": "hist_stop_mean",
+        "gain": 2439.198328256607,
+        "gain_share": 0.011104576019380098
+      },
+      {
+        "feature": "next_stop_delay",
+        "gain": 2318.95055270195,
+        "gain_share": 0.010557141827851097
+      },
+      {
+        "feature": "snap_age_sec",
+        "gain": 2167.152941584587,
+        "gain_share": 0.009866075384960472
+      },
+      {
+        "feature": "hist_stop_hour_count",
+        "gain": 1576.9695554971695,
+        "gain_share": 0.00717923512262432
+      },
+      {
+        "feature": "trip_delay_std",
+        "gain": 1362.5940902233124,
+        "gain_share": 0.006203279775637428
+      },
+      {
+        "feature": "trip_delay_max",
+        "gain": 1183.4480992555618,
+        "gain_share": 0.005387708424909901
+      },
+      {
+        "feature": "vehicle_current_stop_seq",
+        "gain": 1098.3881567716599,
+        "gain_share": 0.0050004686557716125
+      },
+      {
+        "feature": "vehicle_age_sec",
+        "gain": 1080.87617456913,
+        "gain_share": 0.004920744454846543
+      },
+      {
+        "feature": "stops_to_end",
+        "gain": 889.681682229042,
+        "gain_share": 0.004050321681067922
+      },
+      {
+        "feature": "trend_delay_target",
+        "gain": 756.8529195785522,
+        "gain_share": 0.003445611897806137
+      },
+      {
+        "feature": "vehicle_stops_to_target",
+        "gain": 710.4995901584625,
+        "gain_share": 0.0032345859782103924
+      },
+      {
+        "feature": "pred_delay_change",
+        "gain": 585.1447563171387,
+        "gain_share": 0.002663901640794226
+      },
+      {
+        "feature": "trip_min_stop_seq",
+        "gain": 485.8981683254242,
+        "gain_share": 0.0022120764373037833
+      },
+      {
+        "feature": "pred_delay_slope_per_min",
+        "gain": 444.9517798423767,
+        "gain_share": 0.002025665894806381
+      },
+      {
+        "feature": "delay_delta_next",
+        "gain": 341.2095031738281,
+        "gain_share": 0.0015533738370658978
+      },
+      {
+        "feature": "feed_code",
+        "gain": 144.9287472963333,
+        "gain_share": 0.0006597955865671423
+      },
+      {
+        "feature": "is_weekend",
+        "gain": 83.38575303554535,
+        "gain_share": 0.0003796179354461477
+      },
+      {
+        "feature": "prev_stop_delay",
+        "gain": 70.06431972980499,
+        "gain_share": 0.0003189714242063559
+      },
+      {
+        "feature": "has_trip_pred",
+        "gain": 2.0349674224853516,
+        "gain_share": 9.264294001095789e-06
+      },
+      {
+        "feature": "delay_delta_prev",
+        "gain": 0.0,
+        "gain_share": 0.0
+      },
+      {
+        "feature": "vehicle_in_transit",
+        "gain": 0.0,
+        "gain_share": 0.0
+      }
+    ]
+  },
+  "limitations": [
+    "Target is a last-pre-arrival-prediction proxy, not observed bus arrival delay.",
+    "Short archive (~10 days) and three community-bus feeds; exploratory.",
+    "Tokoname has little trip-level RT prediction coverage at 30/60 min issue times.",
+    "Derived service dates and delays depend on static schedule matching and snapshot freshness.",
+    "No ground-truth validation of the proxy; absolute errors should not be over-interpreted."
+  ]
+}
