@@ -1,10 +1,14 @@
 # Layer A: xROAD traffic volume forecasting readiness
 
-Status: **blocked on xROAD/JARTIC access and archived observations**. The adapter,
-feature builder, baselines, LightGBM evaluation and offline tests are implemented;
-no live/real metrics have been produced. `XROAD_TERMS_ACCEPTED` is not set in this
-environment and no local xROAD archive exists (`data/xroad` is absent). The CLI
-entry point therefore returns:
+Status: **terms accepted; local archive collector active; live metrics still pending
+enough archived history**. The adapter, feature builder, baselines, LightGBM
+evaluation and offline tests are implemented. `XROAD_TERMS_ACCEPTED=true` is set
+locally (gitignored `.env`), and `aichi-transit collect-xroad` is running a polite
+local archive under gitignored `data/xroad/` (raw payloads + tidy Parquet). No
+real evaluation metrics have been produced yet; rolling-origin evaluation needs
+sufficient history. A written clarification on publication/redistribution scope
+was requested from the xROAD contact. The CLI entry point on a machine without
+terms acceptance or local data still returns:
 
 ```json
 {
@@ -355,7 +359,14 @@ local synthetic-file path plus corrupt/empty file handling.
 - `uv run pytest tests/test_xroad.py tests/test_forecast_traffic.py -q`:
   **36 passed** (23 xROAD + 13 forecasting), no network, no repository data
   writes, labelled synthetic data only.
-- Real-data evaluation metrics: **none** (blocked; see below).
+- Local archive collector (`src/aichi_transit/collect/xroad_archive.py`,
+  `tests/test_xroad_archive.py`): 11 offline tests cover recent-slot alignment,
+  pref filtering, immutable raw `.json.gz` writes, empty-slot retry, error
+  isolation, pacing, recovery from raw files, hourly units and the terms gate.
+  The daemon runs every 60 s with ~1 s pacing, polls 6 h of 5-minute slots and
+  12 hourly slots for catch-up, and stores data only under `data/xroad/`.
+- Real-data evaluation metrics: **none yet** (archive is accumulating; no
+  fabricated metrics).
 
 ## 5. Weather / exogenous integration considerations
 

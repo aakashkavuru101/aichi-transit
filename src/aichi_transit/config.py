@@ -31,6 +31,19 @@ DEFAULT_RT_INTERVAL_SEC = float(os.environ.get("AICHI_RT_INTERVAL_SEC", "30"))
 # than the default (e.g. Owariasahi advertises 20 s).
 RT_MIN_INTERVAL_SEC = 20.0
 
+# xROAD/JARTIC traffic counts (Layer A). Raw payloads and tidy Parquet live under
+# data/xroad/ (gitignored) and never enter the public repo. Use XROAD_DATA_DIR /
+# XROAD_BBOX overrides for non-default local setups or other prefectures.
+XROAD_DIR = Path(os.environ.get("XROAD_DATA_DIR", str(DATA_DIR / "xroad")))
+XROAD_RAW_DIR = XROAD_DIR / "raw"
+XROAD_PARQUET_PATH = XROAD_DIR / "traffic_observations.parquet"
+XROAD_BBOX = os.environ.get("XROAD_BBOX", "136.6,34.5,137.4,35.5")  # Aichi + margin
+XROAD_COLLECT_INTERVAL_SEC = float(os.environ.get("XROAD_COLLECT_INTERVAL_SEC", "60"))
+XROAD_LAG_5M_MIN = int(os.environ.get("XROAD_LAG_5M_MIN", "25"))
+XROAD_LAG_1H_MIN = int(os.environ.get("XROAD_LAG_1H_MIN", "90"))
+XROAD_CATCHUP_5M_SLOTS = int(os.environ.get("XROAD_CATCHUP_5M_SLOTS", "72"))
+XROAD_CATCHUP_1H_SLOTS = int(os.environ.get("XROAD_CATCHUP_1H_SLOTS", "12"))
+
 USER_AGENT = "aichi-transit/0.1 (+open-source research; contact via GitHub)"
 HTTP_TIMEOUT = 60.0
 # Be polite to a free public API.

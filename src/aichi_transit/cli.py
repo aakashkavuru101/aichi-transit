@@ -26,6 +26,10 @@ from .bench.manifest import build_manifest, verify_manifest, write_manifest
 from .catalog import attribution_markdown, fetch_feeds, record_feeds, save_catalog
 from .collect.gtfs_rt import archive_once, effective_interval, realtime_targets, run_collector
 from .collect.odpt import ingest_odpt_static, odpt_attribution_markdown, odpt_feeds
+from .collect.xroad import XroadAccessError, xroad_status
+from .collect.xroad_archive import collect_once as collect_xroad_once
+from .collect.xroad_archive import parse_bbox
+from .collect.xroad_archive import run_collector as run_xroad_collector
 from .download import download_all
 from .load import create_views, load_zip, parquet_version_exists, record_version
 from .quality.drift import rt_drift_report, static_drift_report
@@ -117,6 +121,56 @@ def collect_rt(
     typer.echo(f"Collecting every {seconds:g}s into {config.RT_DIR} (Ctrl-C to stop)")
     try:
         run_collector(targets, interval=seconds)
+    except KeyboardInterrupt:
+        typer.echo("Stopped.")
+
+
+@app.command("collect-xroad")
+def collect_xroad(
+    pref: int = config.DEFAULT_PREF,
+    once: bool = typer.Option(False, "--once", help="Poll recent xROAD slots once, then exit"),
+    interval: float | None = typer.Option(
+        None, help="Seconds between poll cycles (default: XROAD_COLLECT_INTERVAL_SEC or 60 s)"
+    ),
+    bbox: str | None = typer.Option(
+        None, help="min_lon,min_lat,max_lon,max_lat (EPSG:4326); default: XROAD_BBOX"
+    ),
+) -> None:
+    """Archive xROAD 5-minute/hourly traffic counts locally (terms-gated)."""
+    status = xroad_status()
+    if not status["ready"]:
+        typer.echo(
+            "xROAD access is not enabled: missing "
+            f"{', '.join(status['missing']) or 'terms acceptance'}. "
+            "Read the terms and set XROAD_TERMS_ACCEPTED=true in .env first."
+        )
+        raise typer.Exit(code=1)
+    try:
+        target_bbox = parse_bbox(bbox) if bbox else parse_bbox(config.XROAD_BBOX)
+    except ValueError as exc:
+        typer.echo(f"Invalid bbox: {exc}")
+        raise typer.Exit(code=2) from exc
+    if once:
+        try:
+            result = collect_xroad_once(pref_code=pref, bbox=target_bbox)
+        except XroadAccessError as exc:
+            typer.echo(str(exc))
+            raise typer.Exit(code=1) from exc
+        typer.echo(json.dumps(result.summary(), ensure_ascii=False))
+        for err in result.errors:
+            typer.echo(f"  ! {err}")
+        return
+    seconds = interval if interval is not None else config.XROAD_COLLECT_INTERVAL_SEC
+    typer.echo(
+        f"Collecting xROAD 5m/1h pref={pref} into {config.XROAD_DIR} "
+        f"every {seconds:g}s (Ctrl-C to stop)"
+    )
+    try:
+        run_xroad_collector(
+            interval_sec=seconds,
+            pref_code=pref,
+            bbox=target_bbox,
+        )
     except KeyboardInterrupt:
         typer.echo("Stopped.")
 
